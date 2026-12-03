@@ -1,0 +1,5 @@
+/dist/
+/.local-db/
+/.env
+/.env.*
+/node_modules/

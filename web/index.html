@@ -1,0 +1,3558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>足球竞彩智能分析系统3.0</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f6fb; color: #18263c; font: 1rem/1.6 system-ui, "Microsoft YaHei", sans-serif; }
+header { min-height: 72px; padding: 14px clamp(16px, 4vw, 44px); display: flex; align-items: center; gap: 12px; background: #101e36; color: white; font-weight: 700; }
+.brand { width: 37px; height: 37px; display: grid; place-items: center; background: #245bcd; border-radius: 9px; flex: none; }
+.layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: calc(100vh - 72px); }
+nav { background: #fff; padding: 30px 16px; border-right: 1px solid #dde5f0; }
+nav a { display: block; color: #43516a; text-decoration: none; padding: 11px 14px; border-radius: 8px; margin-bottom: 6px; font-weight: 600; }
+nav a:hover { background: #f1f5fb; }
+nav a[aria-current="page"] { color: #1748a5; background: #e8f0ff; }
+a:focus-visible { outline: 3px solid #2860c8; outline-offset: 2px; }
+main { width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(20px, 4vw, 52px); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.25; }
+h2 { font-size: 1.125rem; }
+.intro { margin: 10px 0 30px; color: #4c5d76; }
+.public-preview-note { display: none; }
+[data-public-preview] .public-preview-note { display: block; }
+[data-public-preview] :is(#model-session-form, #odds-session-form, #check-odds-connection) {
+  display: none !important;
+}
+.card { background: white; border: 1px solid #dde5f0; border-radius: 14px; overflow: hidden; }
+.card header { background: white; color: #18263c; border-bottom: 1px solid #e4ebf4; padding: 16px 22px; justify-content: space-between; flex-wrap: wrap; }
+.status { color: #1748a5; background: #e8f0ff; padding: 3px 10px; border-radius: 6px; font-size: .875rem; font-weight: 600; }
+.match-tools { padding: 18px 22px; border-bottom: 1px solid #e4ebf4; }
+.date-label { display: block; color: #43516a; font-size: .875rem; font-weight: 600; margin-bottom: 6px; }
+.date-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.date-controls input, .date-controls button {
+  min-height: 44px; padding: 6px 12px; border: 1px solid #c7d3e5;
+  border-radius: 7px; background: white; color: #18263c; font: inherit;
+}
+.date-controls input { min-width: 0; max-width: 100%; }
+.date-controls button { cursor: pointer; }
+.date-controls button:hover { background: #e8f0ff; }
+.date-controls :focus-visible, .match-row input:focus-visible { outline: 3px solid #2860c8; outline-offset: 2px; }
+#model-session-form { display: grid; gap: 10px; }
+#model-key-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+#model-key-controls > label, #model-key-controls > .source-actions { grid-column: 1 / -1; }
+#model-key { width: 100%; scroll-margin-block: 20px; }
+.match-summary { padding: 10px 22px; color: #43516a; background: #f7f9fd; font-size: .875rem; }
+.match-list { margin: 0; padding: 0; list-style: none; }
+.match-list li + li { border-top: 1px solid #e4ebf4; }
+.match-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-right: 22px; }
+.match-row {
+  display: grid; grid-template-columns: auto 7rem minmax(0, 1fr) auto;
+  align-items: center; gap: 6px 14px; padding: 14px 22px; cursor: pointer;
+}
+.match-row:hover { background: #f7f9fd; }
+.match-row.selected { background: #edf4ff; }
+.match-row input { width: 18px; height: 18px; margin: 0; accent-color: #245bcd; }
+.match-meta { display: grid; color: #43516a; font-size: .875rem; }
+.match-meta strong { color: #18263c; }
+.match-teams { font-weight: 600; overflow-wrap: anywhere; }
+.match-time { font-variant-numeric: tabular-nums; color: #43516a; white-space: nowrap; }
+.match-empty { padding: 40px 22px; text-align: center; color: #4c5d76; }
+.predict-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 22px; border-top: 1px solid #e4ebf4; }
+.task-button {
+  min-height: 44px; padding: 7px 12px; border: 1px solid #c7d3e5;
+  border-radius: 7px; color: #1748a5; background: white; font: inherit; cursor: pointer;
+}
+.task-button:hover { background: #e8f0ff; }
+.task-button.primary { background: #245bcd; border-color: #245bcd; color: white; }
+.task-button.primary:hover { background: #1748a5; }
+.task-button:focus-visible, .scenario-control select:focus-visible { outline: 3px solid #2860c8; outline-offset: 2px; }
+button:disabled, input:disabled, select:disabled { opacity: .55; cursor: default; }
+.scenario-control { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #43516a; font-size: .875rem; }
+.scenario-control select { min-height: 44px; padding: 6px 8px; border: 1px solid #c7d3e5; border-radius: 7px; color: #18263c; background: white; font: inherit; }
+.task-panel { padding: 16px 22px; border-top: 1px solid #e4ebf4; }
+.task-detail { margin: 6px 0; color: #43516a; overflow-wrap: anywhere; }
+.task-panel progress { display: block; width: 100%; max-width: 30rem; height: 14px; margin: 10px 0; accent-color: #245bcd; }
+.single-predict { font-size: .875rem; white-space: nowrap; }
+.results { padding: 20px 22px; border-top: 1px solid #e4ebf4; }
+.results-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.result-list { display: grid; gap: 12px; margin-top: 14px; }
+.result-card { padding: 16px; border: 1px solid #dde5f0; border-radius: 10px; }
+.result-card h3 { margin: 0 0 12px; font-size: 1rem; overflow-wrap: anywhere; }
+.result-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 8px; margin: 0 0 12px; }
+.result-metrics div { padding: 8px 10px; border-radius: 7px; background: #f3f6fb; }
+.result-metrics dt, .result-meta { color: #43516a; font-size: .875rem; }
+.result-metrics dd { margin: 0; color: #1748a5; font-weight: 700; }
+.result-card p + p { margin-top: 6px; }
+.result-meta { margin-top: 12px; }
+.secondary-view { display: grid; gap: 16px; }
+.secondary-body { display: grid; gap: 12px; padding: 16px 22px; }
+.secondary-body details { border: 1px solid #dde5f0; border-radius: 8px; padding: 10px 12px; }
+.secondary-body summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.secondary-body details[open] > summary { margin-bottom: 10px; }
+.secondary-body details > p + p { margin-top: 6px; }
+.secondary-body details .result-card { padding: 12px; }
+.secondary-body .result-card h3 { margin-bottom: 8px; }
+.secondary-body .comparison { margin: 12px 0 0; }
+.source-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.result-evidence { margin-top: 10px; }
+.result-evidence summary { cursor: pointer; font-weight: 600; }
+.result-evidence li + li { margin-top: 6px; }
+.source-dataset h3 { margin: 0 0 6px; }
+.source-dataset p { color: #43516a; overflow-wrap: anywhere; }
+.source-table-wrap { overflow-x: auto; margin-top: 10px; }
+.source-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .875rem; }
+.source-table th, .source-table td { padding: 8px 10px; border-bottom: 1px solid #e4ebf4; }
+#odds-chart canvas { display: block; max-width: 100%; height: auto; }
+#odds-chart h3 { margin: 0 0 8px; }
+.source-table th { background: #f3f6fb; white-space: nowrap; }
+[hidden] { display: none !important; }
+@media (max-width: 680px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  nav { padding: 10px 12px; border-right: 0; border-bottom: 1px solid #dde5f0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  nav a { display: grid; place-items: center; text-align: center; margin: 0; padding-inline: 4px; }
+  nav a { min-height: 44px; }
+  nav a:first-child { grid-column: 1 / -1; }
+  nav a:nth-child(2) { grid-column: 1 / -1; }
+}
+@media (max-width: 850px) {
+  .match-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .match-meta { display: flex; flex-wrap: wrap; gap: 0 8px; grid-column: 2; grid-row: 1; }
+  .match-teams { grid-column: 2 / -1; grid-row: 2; }
+  .match-time { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 680px) {
+  .match-list li { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  .single-predict { justify-self: end; margin: 0 16px 12px; }
+  .match-row { padding-inline: 16px; }
+}
+main, .secondary-view, .secondary-body, .result-list, .secondary-body > *, .source-table-wrap { min-width: 0; }
+.secondary-body, .secondary-view, .result-list { grid-template-columns: minmax(0,1fr); }
+.source-table-wrap { max-width: 100%; }
+@media (max-width: 680px) {
+  main { padding: 16px 10px 28px; }
+  body > header { min-height: 54px; padding-block: 8px; }
+  .intro { margin: 6px 0 16px; }
+  .card header { min-height: 52px; padding: 10px 12px; }
+  .secondary-body, .result-card, .results, .match-tools, .predict-actions, .task-panel { padding: 12px; }
+  .source-actions, .scenario-control { min-width: 0; }
+  .scenario-control select, input[type=file] { max-width: 100%; min-width: 0; font-size: 16px; }
+  .secondary-body { overflow-wrap: anywhere; }
+  .source-table-wrap { overscroll-behavior-x: contain; }
+  .fixture-list > table, .fixture-list > table > tbody { display: block; }
+  .fixture-list > table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fixture-list > table > tbody > tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 12px; border-top: 1px solid #dde5f0; padding: 12px 0; }
+  .fixture-list > table > tbody > tr > td { min-width: 0; padding: 0; border: 0; }
+  .fixture-list > table > tbody > tr > td:nth-child(3),
+  .fixture-list > table > tbody > tr > td:nth-child(4) { font-weight: 700; }
+  .fixture-list > table > tbody > tr > td:nth-child(3)::before { content: '主队 · '; }
+  .fixture-list > table > tbody > tr > td:nth-child(4)::before { content: '客队 · '; }
+  .fixture-list > table > tbody > tr > td:nth-child(n+5) { grid-column: 1 / -1; }
+  .fixture-list details { margin-top: 4px; }
+  .fixture-list summary { padding-block: 4px; }
+  .fixture-list .source-table td, .fixture-list .source-table th { padding-inline: 5px; }
+}
+.input-preview { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem; }
+:root {
+  --ink: #152a24;
+  --muted: #50635b;
+  --border: #dbe4df;
+  --surface: #fff;
+  --canvas: #f2f5f2;
+  --wash: #eef6f0;
+  --accent: #11634d;
+  --accent-deep: #0b4938;
+  --focus: #17765d;
+  --pad: clamp(14px, 3.4vw, 44px);
+}
+body { background: var(--canvas); color: var(--ink); font-family: Inter, "Microsoft YaHei", system-ui, sans-serif; }
+a { color: var(--accent-deep); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.masthead {
+  min-height: 64px; padding: 10px clamp(14px,3vw,36px); justify-content: space-between;
+  background: #102a24; color: #eaffef; border-bottom: 1px solid #2b5141;
+}
+.site-brand { display: inline-flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; font-weight: 750; white-space: nowrap; }
+.site-brand small { font-size: .875rem; font-weight: 500; color: #c0d7ca; margin-inline-start: 5px; }
+.site-brand .site-version { font-size: .6875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.brand { position: relative; width: 35px; height: 35px; background: #25644f; border: 1px solid #407e68; border-radius: 10px; }
+.brand::before {
+  content: ''; width: 19px; height: 13px; border: 1px solid #d9f1e7; border-radius: 3px;
+  background: linear-gradient(90deg,transparent 49%,#d9f1e7 49%,#d9f1e7 53%,transparent 53%);
+}
+.brand::after { content: ''; position: absolute; width: 5px; height: 5px; border: 1px solid #d9f1e7; border-radius: 50%; }
+.site-time { color: #c0d7ca; font-size: .875rem; white-space: nowrap; }
+.site-time span { color: #8fb6a5; margin-left: 5px; font-variant-numeric: tabular-nums; }
+
+.layout { grid-template-columns: 196px minmax(0,1fr); min-height: calc(100vh - 64px); }
+.workspace-nav {
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 25px 12px; background: #f9fbf8; border-right: 1px solid var(--border);
+}
+.workspace-nav a {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 45px; margin: 0;
+  border-radius: 8px; color: var(--muted); font-weight: 650; text-decoration: none;
+}
+.workspace-nav a::before { content: ''; width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; border: 1px solid #789288; }
+.workspace-nav a:hover { background: #edf2ec; }
+.workspace-nav .section-active { color: #124836; background: #e6f1e8; }
+.workspace-nav .section-active::before { border-color: var(--accent); background: var(--accent); }
+
+main { max-width: 1440px; padding: clamp(16px,3vw,39px) var(--pad) 42px; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 18px; min-width: 0; }
+.heading-copy { position: relative; min-width: 0; }
+h1 { font-size: clamp(1.75rem,3vw,2.6rem); letter-spacing: -.035em; overflow-wrap: anywhere; }
+#view-title:focus { outline: none; }
+.intro { font-size: 1rem; line-height: 1.55; color: var(--muted); margin: 6px 0 0; }
+.section-return { display: inline-block; margin: 0 0 5px; color: var(--accent); text-decoration: none; font-weight: 700; font-size: .875rem; }
+.section-return::before { content: '‹'; margin-right: 5px; }
+.section-return:hover { text-decoration: underline; }
+.related-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.related-links a {
+  color: var(--accent-deep); background: #f8fbf8; border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 7px; text-decoration: none; font-size: .875rem;
+}
+.related-links a:hover { background: #e7f0e9; }
+.section-nav {
+  display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; margin: 0 0 15px; padding: 4px;
+  background: #e8eee9; border: 1px solid #e0e7e1; border-radius: 10px;
+}
+.section-nav a {
+  display: flex; align-items: center; min-height: 40px; margin: 0; padding: 5px 12px; border-radius: 7px;
+  color: var(--muted); font-size: .9rem; font-weight: 650; text-decoration: none;
+}
+.section-nav a:hover { background: #f7faf7; }
+.section-nav a[aria-current="page"] { background: #fff; color: var(--accent-deep); box-shadow: 0 1px 3px #183a2820; }
+
+.pitch-mark { display: none; }
+[data-section="prediction"] .page-heading {
+  position: relative; isolation: isolate; overflow: hidden; align-items: center;
+  min-height: 140px; padding: 22px clamp(16px,3.2vw,38px); border-radius: 16px;
+  background: linear-gradient(105deg,#102d26 22%,#15543f 82%,#176146); color: #f6fff8;
+}
+[data-section="prediction"] .intro { color: #d0e8dd; max-width: 34rem; }
+[data-section="prediction"] .pitch-mark {
+  display: block; position: absolute; z-index: -1; right: -28px; top: 50%;
+  width: min(43%,410px); height: 150px; min-width: 192px;
+  border: 1px solid #7eb99f72; border-radius: 10px; transform: translateY(-50%) rotate(-13deg);
+  background: repeating-linear-gradient(90deg,#6da78415 0 34px,transparent 34px 66px);
+}
+.pitch-mark::before {
+  content: ''; position: absolute; left: 50%; height: 100%; width: 1px; background: #7eb99f72;
+}
+.pitch-mark::after {
+  content: ''; position: absolute; top: 50%; left: 50%; width: 58px; height: 58px;
+  transform: translate(-50%,-50%); border: 1px solid #7eb99f72; border-radius: 50%;
+}
+
+.prediction-workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(175px,235px); gap: 14px; align-items: start; }
+.prediction-workspace > *, .prediction-context > * { min-width: 0; }
+.prediction-context { display: grid; gap: 12px; }
+.context-card { padding: 15px; }
+.context-card h2 { font-size: 1rem; margin: 0 0 7px; }
+.context-card p { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.context-links a {
+  display: block; padding: 8px 0; border-top: 1px solid #e9eee9;
+  font-size: .9rem; text-decoration: none;
+}
+.context-links a:hover { text-decoration: underline; }
+.card { border: 1px solid var(--border); border-radius: 13px; box-shadow: 0 2px 4px #102a2409; }
+.card header {
+  min-height: auto; padding: 13px 19px; border-bottom-color: var(--border);
+  color: var(--ink); border-radius: 12px 12px 0 0;
+}
+.card header h2 { font-size: 1rem; }
+.secondary-body { padding: 15px 19px; gap: 10px; }
+.secondary-body > p { color: var(--muted); }
+.secondary-body details, .result-card { border-color: var(--border); }
+.status { color: var(--accent-deep); background: #e6f2e9; }
+.match-tools { padding: 12px 19px 10px; border-bottom: 0; }
+.date-controls input, .date-controls button, .scenario-control select, .task-button { border-color: #cbdad1; color: var(--ink); border-radius: 8px; }
+.date-controls button:hover, .task-button:hover { background: #eaf4ed; border-color: #abc8b7; }
+.task-button.primary { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+.task-button.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.predict-actions { padding: 0 19px 12px; border-top: 0; }
+.match-summary { color: var(--muted); background: var(--wash); border-block: 1px solid #e2ebe4; padding-inline: 19px; }
+#prediction-source { margin: 0; padding: 9px 19px; color: var(--muted); overflow-wrap: anywhere; }
+.match-row { padding: 12px 19px; }
+.match-row:hover { background: #f3f7f3; }
+.match-row.selected { background: #e8f5ec; }
+.match-row input, .task-panel progress { accent-color: var(--accent); }
+.match-meta, .match-time, .date-label, .scenario-control, .result-meta, .result-metrics dt { color: var(--muted); }
+.result-metrics div { background: var(--wash); }
+.result-metrics dd { color: var(--accent-deep); overflow-wrap: anywhere; }
+.source-table-wrap { border: 1px solid #e3ebe5; border-radius: 8px; max-width: 100%; }
+.source-table th { background: #eaf1eb; color: #273c32; }
+.source-table th, .source-table td { padding: 9px 11px; border-bottom-color: #e5ece7; }
+.source-table > tbody > tr:nth-child(even) { background: #f7faf7; }
+.source-table td { font-variant-numeric: tabular-nums; }
+.card :is(button,select,input,a,summary):focus-visible, .date-controls :focus-visible { outline-color: var(--focus); }
+[data-page] > .secondary-body > [role="status"]:not(:empty) { padding: 8px 11px; border-radius: 8px; background: var(--wash); font-size: .9rem; color: var(--muted); }
+#weekly-odds { display: grid; gap: 10px; }
+#odds-chart canvas { width: 100%; max-width: 680px; height: auto; }
+#odds-chart .result-meta { margin-top: 5px; }
+
+.data-directory { display: grid; gap: 18px; }
+.directory-group h2 { color: #284537; font-size: .98rem; margin: 0 0 9px; }
+.directory-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.directory-card {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-content: center; gap: 3px 12px;
+  min-height: 82px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+  color: var(--ink); background: #fff; text-decoration: none;
+}
+.directory-card strong { font-size: 1rem; }
+.directory-card span { color: var(--muted); font-size: .875rem; }
+.directory-card::after { content: '›'; grid-row: 1 / 3; grid-column: 2; align-self: center; color: #207052; font-size: 1.33rem; }
+.directory-card:hover { background: #f8fcf8; border-color: #a8c9b4; }
+
+@media (max-width: 1020px) {
+  .layout { grid-template-columns: 168px minmax(0,1fr); }
+  .prediction-workspace { grid-template-columns: minmax(0,1fr); }
+  .prediction-context { grid-row: 1; grid-template-columns: minmax(150px,1fr) minmax(0,1fr); }
+  .context-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; }
+  .context-links h2 { width: 100%; margin-bottom: 0; }
+  .context-links a { border: 0; padding: 2px 0; }
+}
+@media (max-width: 680px) {
+  .masthead { min-height: 52px; }
+  .site-brand { gap: 7px; }
+  .brand { width: 29px; height: 29px; }
+  .site-brand small, .site-time { font-size: .8rem; }
+  .site-time span { display: none; }
+  .layout { grid-template-columns: minmax(0,1fr); }
+  .workspace-nav { display: flex; flex-direction: row; overflow-x: auto; gap: 3px; padding: 5px 7px; border: 0; border-bottom: 1px solid var(--border); }
+  .workspace-nav a, .workspace-nav a:first-child, .workspace-nav a:nth-child(2) {
+    flex: 1 0 auto; justify-content: center; padding: 4px 8px; min-height: 44px; font-size: .875rem; white-space: nowrap;
+  }
+  .workspace-nav a::before { display: none; }
+  main { padding: 11px 10px 28px; }
+  .page-heading { margin-bottom: 11px; gap: 8px; }
+  .section-nav { margin-bottom: 10px; }
+  .section-nav a { min-height: 44px; padding: 4px 8px; font-size: .875rem; }
+  [data-section="prediction"] .page-heading { min-height: 100px; padding: 12px 14px; border-radius: 11px; }
+  [data-section="prediction"] .pitch-mark { opacity: .45; right: -57px; }
+  [data-section="prediction"] .intro { max-width: 20rem; font-size: .9375rem; }
+  .prediction-workspace { gap: 9px; }
+  .prediction-context { display: contents; }
+  .prediction-context .context-links { grid-row: 3; }
+  .context-card { padding: 7px 11px; }
+  .prediction-context .context-card:first-child { grid-row: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; }
+  .context-card h2 { font-size: .875rem; margin: 0; }
+  .context-card p { font-size: .875rem; }
+  .card header, .secondary-body, .match-tools, #prediction-source { padding: 10px 12px; }
+  .predict-actions { padding: 0 12px 10px; }
+  .match-row, .match-summary { padding-inline: 12px; }
+  .directory-grid { gap: 7px; }
+  .directory-card { min-height: 86px; padding: 8px 9px; gap: 3px 6px; }
+  .directory-card span { font-size: .875rem; }
+  .source-table-wrap { overscroll-behavior-x: contain; }
+}
+
+#jingcai-panel > header h2 { font-size: 1.125rem; }
+.jingcai-query {
+  display: grid; grid-template-columns: minmax(0,13rem) auto; justify-content: start;
+  align-items: end; gap: 8px 12px;
+}
+.jingcai-query .scenario-control, #jingcai-file-import .scenario-control {
+  display: grid; gap: 4px; align-content: start; min-width: 0; font-weight: 600;
+}
+#jingcai-date, #jingcai-file-import :is(select,input[type=file]) {
+  min-height: 44px; min-width: 0; max-width: 100%; width: 100%; font-size: 1rem;
+}
+#jingcai-date {
+  display: block; padding: 6px 9px; border: 1px solid #cbdad1; border-radius: 8px;
+  color: var(--ink); background: var(--surface); font-family: inherit;
+}
+#jingcai-file-import { gap: 10px 12px; align-items: end; }
+#jingcai-file-import input[type=file] { font-family: inherit; }
+#jingcai-file-import input[type=file]::file-selector-button {
+  min-height: 44px; margin-inline-end: 8px; border: 1px solid #cbdad1; border-radius: 8px;
+  padding: 5px 10px; color: var(--ink); background: var(--surface); font: inherit;
+}
+#jingcai-panel > .secondary-body > [role="status"] { margin: 0; }
+#jingcai-items { margin-top: 2px; gap: 8px; }
+#jingcai-items:empty { display: none; }
+#jingcai-panel :is(.jingcai-match, #jingcai-import) { padding: 0; }
+#jingcai-panel :is(.jingcai-match, #jingcai-import) > summary {
+  position: relative; display: grid; align-content: center; gap: 2px; min-height: 44px;
+  margin: 0; padding: 9px 36px 9px 12px; border-radius: 7px; list-style: none;
+}
+#jingcai-panel summary::-webkit-details-marker { display: none; }
+#jingcai-panel :is(.jingcai-match, #jingcai-import) > summary::after {
+  content: ''; position: absolute; top: 50%; right: 15px; width: 7px; height: 7px;
+  border: solid var(--accent); border-width: 0 2px 2px 0; transform: translateY(-65%) rotate(45deg);
+}
+#jingcai-panel details[open] > summary::after { transform: translateY(-25%) rotate(225deg); }
+#jingcai-panel details[open] > summary { border-bottom: 1px solid var(--border); }
+#jingcai-panel summary:focus-visible { outline-offset: -3px; }
+.jingcai-match-meta { color: var(--muted); font-size: .875rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.jingcai-match-teams { font-size: 1.125rem; line-height: 1.35; }
+.jingcai-details-body { padding: 10px 12px 12px; min-width: 0; }
+.jingcai-details-body > .result-meta:empty { display: none; }
+.jingcai-quotes-title { margin: 0 0 6px; font-size: .9375rem; }
+.jingcai-quote-list { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.jingcai-quote {
+  display: grid; grid-template-columns: minmax(0,12rem) minmax(0,1fr); gap: 8px 14px;
+  padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere;
+}
+.jingcai-quote-meta { color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.jingcai-quote-meta time { display: block; font-variant-numeric: tabular-nums; }
+.jingcai-quote-values {
+  align-self: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%,4.5rem),1fr));
+  gap: 4px; margin: 0;
+}
+.jingcai-quote-values > div { padding: 3px 6px; border-radius: 5px; background: var(--wash); }
+.jingcai-quote-values dt { color: var(--muted); font-size: .875rem; }
+.jingcai-quote-values dd { margin: 0; color: var(--accent-deep); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .jingcai-quote { grid-template-columns: minmax(0,1fr); gap: 5px; }
+}
+@media (max-width: 480px) {
+  .jingcai-query, #jingcai-file-import {
+    display: grid; grid-template-columns: minmax(0,1fr); justify-content: stretch;
+  }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a class="site-brand" href="#prediction">
+    <span class="brand" aria-hidden="true"></span>
+    <span>足球竞彩 <small>智能分析 3.0</small> <small class="site-version" id="site-version">v__APP_VERSION__</small></span>
+  </a>
+  <span class="site-time">北京时间 <span>UTC+8</span></span>
+</header>
+<div class="layout">
+  <nav class="workspace-nav" aria-label="主导航">
+    <a href="#prediction" aria-current="page">比赛预测</a>
+    <a href="#data">数据中心</a>
+    <a href="#history">历史与回测</a>
+    <a href="#strategies">策略管理</a>
+    <a href="#settings">系统设置</a>
+  </nav>
+  <main data-section="prediction">
+    <p class="intro public-preview-note" role="note">公开预览提供赛程和数据浏览。模型配置、导入和预测可在私有部署中使用。</p>
+    <div class="page-heading">
+      <div class="pitch-mark" aria-hidden="true"></div>
+      <div class="heading-copy">
+        <a class="section-return" id="section-return" hidden></a>
+        <h1 id="view-title" tabindex="-1">比赛预测</h1>
+        <p class="intro" id="view-description">选择受注日和比赛，采集赛前资料后生成预测。</p>
+      </div>
+      <div class="related-links" id="related-links" hidden></div>
+    </div>
+    <nav class="section-nav" id="section-nav" aria-label="功能子页" hidden></nav>
+    <div class="prediction-workspace" id="prediction-panel" data-page>
+    <section class="card" aria-labelledby="matches-title">
+      <header><h2 id="matches-title">竞彩足球赛事</h2></header>
+      <div class="match-tools">
+        <label class="date-label" for="match-date">受注日期（北京时间）</label>
+        <div class="date-controls">
+          <input type="date" id="match-date">
+          <button type="button" id="today">今天</button>
+          <button type="button" id="tomorrow">明天</button>
+          <button type="button" id="load-prediction-matches">拉取比赛</button>
+        </div>
+      </div>
+      <div class="predict-actions">
+        <button class="task-button primary" type="button" id="predict-selected" disabled>预测已选</button>
+        <button class="task-button" type="button" id="predict-all" disabled>预测当天全部</button>
+      </div>
+      <p class="match-summary" id="match-summary" role="status"></p>
+      <p class="result-meta" id="prediction-source" hidden><a target="_blank" rel="noopener noreferrer"></a><span></span></p>
+      <ul class="match-list" id="match-list" aria-label="比赛列表"></ul>
+      <p class="match-empty" id="match-empty" hidden></p>
+
+      <section class="task-panel" aria-labelledby="task-title" hidden>
+        <h2 id="task-title">预测任务</h2>
+        <p class="task-detail" id="task-matches"></p>
+        <p class="task-detail" id="task-status" role="status" tabindex="-1"></p>
+        <progress id="task-progress" aria-label="预测进度" max="100" value="0" hidden></progress>
+        <button class="task-button" type="button" id="cancel-task" hidden>取消任务</button>
+        <button class="task-button" type="button" id="resume-task" hidden>查询原任务</button>
+      </section>
+      <section class="results" id="results" aria-labelledby="results-title" hidden>
+        <div class="results-heading"><h2 id="results-title">预测结果</h2></div>
+        <div class="result-list" id="result-list"></div>
+      </section>
+    </section>
+    <aside class="prediction-context" aria-label="预测配置">
+      <section class="card context-card">
+        <h2>预测模型</h2>
+        <p id="prediction-model" role="status">正在检查模型配置</p>
+      </section>
+      <section class="card context-card context-links">
+        <h2>相关入口</h2>
+        <a href="#jingcai">核对受注赛程</a>
+        <a href="#odds">查看国际赔率</a>
+        <a href="#history">查阅历史预测</a>
+      </section>
+    </aside>
+    </div>
+    <template id="result-card">
+      <article class="result-card">
+        <h3></h3>
+        <dl class="result-metrics">
+          <div><dt>胜平负方向</dt><dd></dd></div>
+          <div><dt>让球胜平负方向</dt><dd></dd></div>
+          <div><dt>参考比分</dt><dd></dd></div>
+          <div><dt>总进球方向</dt><dd></dd></div>
+        </dl>
+        <p><strong>分析依据</strong> <span class="result-basis"></span></p>
+        <p><strong>风险提示</strong> <span class="result-risk"></span></p>
+        <details class="result-evidence" hidden>
+          <summary>查看分析依据</summary>
+          <ul></ul>
+        </details>
+        <div class="result-meta">
+          <p class="result-source">数据来源　虚构赛程与固定演示数据</p>
+          <p><span class="result-created-label">演示生成时间（北京时间）</span>　<time></time></p>
+          <p>预测策略版本　<span class="result-strategy">演示 v1.0</span></p>
+          <p class="result-model" hidden></p>
+        </div>
+      </article>
+    </template>
+    <template id="match-row">
+      <li>
+        <label class="match-row">
+          <input type="checkbox">
+          <span class="match-meta"><strong class="match-number"></strong><span class="match-league"></span></span>
+          <span class="match-teams"></span>
+          <time class="match-time"></time>
+        </label>
+        <button class="task-button single-predict" type="button">单场预测</button>
+      </li>
+    </template>
+      <section class="card" aria-labelledby="history-title" id="history-panel" data-page hidden>
+        <header><h2 id="history-title">竞彩预测留档</h2></header>
+        <div class="secondary-body">
+          <p>最近十次完成的竞彩预测任务，可查看逐场结果及当时使用的赛前资料。</p>
+          <p class="result-meta" id="history-settlement" hidden></p>
+          <p id="history-status" role="status" hidden></p>
+          <div class="result-list" id="history-items"></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="fixture-trials-title" id="trials-panel" data-page hidden>
+        <header><h2 id="fixture-trials-title">真实赛程试跑记录</h2></header>
+        <div class="secondary-body">
+          <p>最近 20 条成功试跑。展开可核对当时采用的资料和引用证据。</p>
+          <p id="fixture-trials-status" role="status"></p>
+          <div class="result-list" id="fixture-trials-items"></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="archive-backtest-title" id="market-backtest-panel" data-page hidden>
+        <header><h2 id="archive-backtest-title">历史赛果 · 市场基准回测</h2></header>
+        <div class="secondary-body">
+          <p>市场基准只用于对照。每场取档案中赛前早段市场平均报价最低的一项，与实际胜平负对照。报价缺失或最低报价并列的场次跳过。</p>
+          <label class="scenario-control">回测联赛 <select id="archive-backtest-league">
+            <option value="">五大联赛合计</option><option value="E0">英超</option><option value="SP1">西甲</option>
+            <option value="D1">德甲</option><option value="I1">意甲</option><option value="F1">法甲</option>
+          </select></label>
+          <p id="archive-backtest-status" role="status"></p>
+          <div id="archive-backtest-results" class="result-list"></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="backtest-title" id="demo-backtest-panel" data-page hidden>
+        <header><h2 id="backtest-title">回测结果</h2><span class="status">虚构样本</span></header>
+        <div class="secondary-body">
+          <p>赛果为演示样本。每场每个策略只统计最早生成的赛前预测。</p>
+          <div class="source-actions">
+            <button class="task-button primary" id="backtest-replay" type="button">载入回测演示</button>
+            <p id="backtest-status" role="status"></p>
+          </div>
+          <div id="backtest-summary" class="result-list"></div>
+          <div id="backtest-records" class="result-list"></div>
+        </div>
+      </section>
+    <section class="card" aria-labelledby="strategies-title" id="strategies-panel" data-page hidden>
+      <header><h2 id="strategies-title">预测策略</h2><span class="status">演示配置</span></header>
+      <div class="secondary-body">
+        <details>
+          <summary>演示引擎 v1.1 · 当前版本</summary>
+          <p><strong>收尾书签</strong>　项目最终验收前，复核真实赛前资料、模型分析依据及独立市场回测，再决定策略更新。</p>
+          <p id="engine-strategy">正在读取当前策略。</p>
+          <ul id="engine-modules"></ul>
+          <p>模型根据整理后的球队与比赛数据生成分析。历史记录保留生成时使用的策略版本。</p>
+        </details>
+        <details>
+          <summary>演示 v1.0 · 旧版</summary>
+          <p>此前阶段的固定演示结果，可在历史预测里查看。</p>
+        </details>
+      </div>
+    </section>
+    <div id="data-panel" class="data-directory" data-page hidden>
+      <section class="directory-group">
+        <h2>比赛与排名</h2>
+        <div class="directory-grid">
+          <a class="directory-card" href="#jingcai"><strong>竞彩赛程与赔率</strong><span>查对阵、让球数和各玩法报价</span></a>
+          <a class="directory-card" href="#calendar"><strong>五大联赛赛程</strong><span>查看待赛场次及赛前资料</span></a>
+          <a class="directory-card" href="#league-results"><strong>联赛赛果</strong><span>查看已收录的比分和比赛日期</span></a>
+          <a class="directory-card" href="#form"><strong>球队战绩</strong><span>查看近期表现、积分与覆盖范围</span></a>
+        </div>
+      </section>
+      <section class="directory-group">
+        <h2>赔率与档案</h2>
+        <div class="directory-grid">
+          <a class="directory-card" href="#weekly"><strong>周度赛前报价</strong><span>Football-Data 本期发布的报价</span></a>
+          <a class="directory-card" href="#odds"><strong>国际赔率</strong><span>按联赛和赛事查看采集快照</span></a>
+          <a class="directory-card" href="#archive"><strong>历史赔率与赛果</strong><span>查看历史档案和采用的样本版本</span></a>
+          <a class="directory-card" href="#reference"><strong>德甲参考数据</strong><span>OpenLigaDB 社区赛程与积分榜</span></a>
+        </div>
+      </section>
+    </div>
+    <div class="secondary-view" id="archive-panel" data-page hidden>
+      <section class="card" aria-labelledby="archive-title">
+        <header><h2 id="archive-title">档案记录</h2></header>
+        <div class="secondary-body">
+          <p>赛前早段与封盘报价按来源的字段展示。来源文件未提供每笔报价的精确时间。</p>
+          <div class="source-actions">
+            <label class="scenario-control">档案联赛 <select id="archive-league">
+              <option value="E0">英超</option><option value="SP1">西甲</option><option value="D1" selected>德甲</option>
+              <option value="I1">意甲</option><option value="F1">法甲</option>
+            </select></label>
+            <button id="archive-refresh" class="task-button primary" type="button">更新历史档案</button>
+            <label class="scenario-control">导入所选联赛 CSV <input id="archive-file" type="file" accept=".csv,text/csv"></label>
+          </div>
+          <p class="result-meta">数据来源 <a id="archive-source-link" href="https://football-data.co.uk/germanym.php" target="_blank" rel="noopener noreferrer">Football-Data.co.uk</a> · <a href="https://football-data.co.uk/notes.txt" target="_blank" rel="noopener noreferrer">字段说明</a></p>
+          <p id="archive-status" role="status">正在读取档案</p>
+          <details id="archive-versions" hidden>
+            <summary>档案版本管理</summary>
+            <div class="source-actions">
+              <label class="scenario-control">已入库版本 <select id="archive-version"></select></label>
+              <button id="archive-activate" class="task-button" type="button">设为当前档案</button>
+            </div>
+            <p id="archive-version-comparison" class="result-meta" role="status"></p>
+          </details>
+          <div class="source-actions" id="archive-pages" hidden>
+            <button id="archive-previous" class="task-button" type="button">上一页</button>
+            <span id="archive-page"></span>
+            <button id="archive-next" class="task-button" type="button">下一页</button>
+          </div>
+          <div id="archive-matches" class="result-list"></div>
+        </div>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="jingcai-title" id="jingcai-panel" data-page hidden>
+      <header><h2 id="jingcai-title">按受注日查询</h2></header>
+      <div class="secondary-body">
+        <div class="jingcai-query">
+          <label class="scenario-control">受注日 <input type="date" id="jingcai-date" required></label>
+          <button class="task-button primary" id="jingcai-refresh" type="button">更新赛程与报价</button>
+        </div>
+        <p id="jingcai-status" role="status"></p>
+        <p class="result-meta" id="jingcai-market-status" role="status"></p>
+        <details id="jingcai-import">
+          <summary>导入外部赛程或玩法报价</summary>
+          <div class="jingcai-details-body">
+            <form class="source-actions" id="jingcai-file-import">
+              <label class="scenario-control">文件格式 <select name="format">
+                <option value="markets">外部数据 JSON</option>
+                <option value="handicap">体彩计算器 JSON（让球数）</option>
+                <option value="sporttery">体彩计算器 JSON（采用赛程及让球数）</option>
+                <option value="compared">核对后的备用赛程 JSON</option>
+              </select></label>
+              <label class="scenario-control">数据文件 <input type="file" name="file" accept=".json,application/json" required></label>
+              <button class="task-button" type="submit">导入所选受注日</button>
+              <button class="task-button" type="button" id="jingcai-template">下载外部数据模板</button>
+            </form>
+            <p class="result-meta">外部报价模板的 includeSchedule 设为 true 时同时导入赛程。备用赛程需填写两个不同网站的核对来源，比赛销售状态显示为待核实。</p>
+            <p class="result-meta">采用体彩赛程后，更新该受注日的名单需重新导入赛程文件。</p>
+            <p class="result-meta" id="jingcai-import-status" role="status"></p>
+          </div>
+        </details>
+        <div id="jingcai-items" class="result-list"></div>
+      </div>
+    </section>
+    <div class="secondary-view" id="calendar-panel" data-page hidden>
+      <section class="card" aria-labelledby="calendar-title">
+        <header><h2 id="calendar-title">联赛数据</h2></header>
+        <div class="secondary-body">
+          <p id="calendar-view-note"></p>
+          <div class="source-actions">
+            <label class="scenario-control" id="calendar-league-control">赛程联赛 <select id="calendar-league">
+              <option value="en.1">英超</option><option value="es.1">西甲</option>
+              <option value="de.1">德甲</option><option value="it.1">意甲</option><option value="fr.1">法甲</option>
+            </select></label>
+            <button id="calendar-refresh" class="task-button primary" type="button">更新所选联赛</button>
+          </div>
+          <p id="calendar-status" role="status">正在读取赛程</p>
+          <div id="calendar-matches"></div>
+          <div id="weekly-odds" hidden>
+            <p>展示来源本期曾发布的赛前报价。比赛日期与时刻沿用文件标注，覆盖联赛随发布批次变化。</p>
+            <div class="source-actions">
+              <label class="scenario-control">本期联赛 <select id="weekly-league"></select></label>
+              <label class="scenario-control">导入本期 CSV <input id="weekly-file" type="file" accept=".csv,text/csv"></label>
+            </div>
+            <div id="weekly-matches" class="result-list"></div>
+          </div>
+          <div id="team-form" class="result-list" hidden>
+            <label class="scenario-control">查看球队 <select id="form-team"></select></label>
+            <div id="form-recent"></div>
+            <p class="result-meta">积分按收录赛果计为胜 3 分、平 1 分。按积分、净胜球、进球排序，联赛官方排名请以联赛发布为准。</p>
+            <div id="form-standings"></div>
+          </div>
+          <p class="result-meta" id="calendar-source-note"><a id="calendar-source-link" href="https://github.com/openfootball/football.json" target="_blank" rel="noopener noreferrer">查看原始赛程</a> <span id="calendar-source-license">· OpenFootball · CC0 1.0</span></p>
+        </div>
+      </section>
+    </div>
+      <section class="card" aria-labelledby="sources-title" id="sources-panel" data-page hidden>
+        <header><h2 id="sources-title">来源与覆盖</h2></header>
+        <div class="secondary-body">
+          <dl class="result-metrics">
+            <div><dt>云端演示数据</dt><dd>使用中</dd></div>
+            <div><dt>基础 API</dt><dd id="api-health" role="status">正在检查</dd></div>
+            <div><dt>竞彩受注赛程</dt><dd>以赛程页标注来源为准</dd></div>
+            <div><dt>实时国际赔率</dt><dd id="odds-source-summary">正在检查</dd></div>
+            <div><dt>历史赔率与赛果</dt><dd id="archive-source-summary">正在检查</dd></div>
+            <div><dt>五大联赛赛程与赛果</dt><dd>OpenFootball</dd></div>
+            <div><dt>德甲赛程与积分榜</dt><dd>OpenLigaDB</dd></div>
+            <div><dt>伤停与新闻</dt><dd>按已入库的赛前报道</dd></div>
+          </dl>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="reference-title" id="reference-panel" data-page hidden>
+        <header><h2 id="reference-title">德甲数据参考</h2><span class="status">OpenLigaDB</span></header>
+        <div class="secondary-body">
+          <p>查看公开来源的德甲赛程、赛果和积分榜。</p>
+          <div class="source-actions">
+            <button class="task-button primary" type="button" id="collect-source">采集德甲数据</button>
+            <p id="source-status" role="status">正在读取缓存</p>
+          </div>
+          <p id="source-timing" class="result-meta" hidden></p>
+          <ul id="source-issues" hidden></ul>
+          <div id="source-datasets" class="result-list"></div>
+          <p class="result-meta">数据来源 <a href="https://www.openligadb.de/" target="_blank" rel="noopener noreferrer">OpenLigaDB</a> · <a href="https://www.openligadb.de/en/license" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · 社区维护，数据可能有延迟。</p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="odds-title" id="odds-panel" data-page hidden>
+        <header><h2 id="odds-title">赔率历史快照</h2></header>
+        <div class="secondary-body">
+          <p>支持按联赛查看国际赔率。首次观测为本站首次保存的报价，临场为开赛前 60 分钟。页面时间均为北京时间。</p>
+          <div class="source-actions">
+            <label class="scenario-control">赔率联赛 <select id="odds-league"><option value="">全部快照</option></select></label>
+            <button class="task-button primary" type="button" id="replay-odds">生成演示快照</button>
+            <button class="task-button" type="button" id="collect-live-odds" hidden>采集实时国际赔率</button>
+            <p id="odds-status" role="status">正在读取赔率快照</p>
+          </div>
+          <label class="scenario-control" id="odds-picker" hidden>选择比赛 <select id="odds-event"></select></label>
+          <div id="odds-chart" hidden>
+            <h3>主胜报价对照</h3>
+            <canvas id="odds-canvas" width="680" height="210" aria-label="国际与竞彩主胜报价随观测顺序变化，具体数据见下方表格"></canvas>
+            <p class="result-meta">蓝色为国际胜平负，深灰为中国竞彩胜平负。横轴按观测顺序排列。</p>
+          </div>
+          <div id="odds-history" class="result-list"></div>
+          <p id="odds-run" class="result-meta" hidden></p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="odds-settings-title" id="odds-settings-panel" data-page hidden>
+        <header><h2 id="odds-settings-title">The Odds API 连接</h2></header>
+        <div class="secondary-body">
+          <form id="odds-session-form" class="date-controls" autocomplete="off">
+            <label for="odds-key">The Odds API 密钥</label>
+            <input id="odds-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1024" placeholder="粘贴 API Key" aria-describedby="odds-key-state" required>
+            <button class="task-button primary" type="submit">保存 Odds 密钥</button>
+            <button id="clear-odds-session" class="task-button" type="button">清除已保存密钥</button>
+          </form>
+          <p id="odds-key-state" class="result-meta" role="status">正在读取已保存的配置…</p>
+          <div class="source-actions">
+            <button class="task-button" type="button" id="check-odds-connection">检查赔率连接</button>
+          </div>
+          <p id="odds-connection" class="result-meta" role="status" hidden></p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="model-title" id="settings-panel" data-page hidden>
+        <header><h2 id="model-title">模型连接</h2></header>
+        <div class="secondary-body">
+          <dl class="result-metrics">
+            <div><dt>演示适配器</dt><dd id="engine-provider">正在读取</dd></div>
+            <div><dt>真实模型供应商</dt><dd id="fixture-provider">正在读取</dd></div>
+          </dl>
+          <section id="hosted-model-controls" aria-label="硅基流动服务端模型" hidden>
+            <div class="source-actions">
+              <button class="task-button primary" id="discover-hosted-models" type="button">拉取硅基流动模型</button>
+              <label class="scenario-control" id="hosted-model-picker" hidden>硅基流动模型
+                <select id="hosted-model-choice"></select>
+              </label>
+            </div>
+            <p id="hosted-model-status" class="result-meta" role="status"></p>
+          </section>
+          <form id="model-session-form" autocomplete="off">
+            <label class="scenario-control">模型平台
+              <select id="model-service">
+                <option value="">请选择平台</option>
+                <optgroup label="官方"><option value="openai">OpenAI 官方</option></optgroup>
+                <optgroup label="第三方"><option value="deepseek">DeepSeek</option><option value="openrouter">OpenRouter</option><option value="siliconflow">硅基流动</option></optgroup>
+              </select>
+            </label>
+            <div id="model-key-controls" class="date-controls" hidden>
+              <label for="model-key">API 密钥</label>
+              <input id="model-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1024">
+              <button id="paste-model-key" class="task-button" type="button">粘贴密钥</button>
+              <div class="source-actions">
+                <button id="discover-models" class="task-button primary" type="submit">检测连接并拉取模型</button>
+                <button id="clear-model-session" class="task-button" type="button">清除已保存配置</button>
+              </div>
+            </div>
+            <div class="source-actions" id="model-picker" hidden>
+              <label class="scenario-control">预测模型 <select id="model-choice" disabled></select></label>
+              <button id="save-model-configuration" class="task-button primary" type="button" disabled>保存模型配置</button>
+            </div>
+          </form>
+          <div><a id="model-trial-link" href="#prediction" hidden>前往比赛预测</a></div>
+          <p class="result-meta">保存后在此浏览器自动恢复平台、模型和密钥。可使用站点的服务端配置在不同设备上使用同一模型。</p>
+          <p id="model-connection-status" class="result-meta" role="status"></p>
+        </div>
+      </section>
+  </main>
+</div>
+<script>
+const pages = {
+  prediction: { title:'比赛预测', description:'选择受注日和比赛，采集赛前资料后生成预测。' },
+  data: { title:'数据中心', description:'按来源查看赛程、赛果、球队战绩和赔率。' },
+  jingcai: { title:'竞彩赛程与赔率', parent:'data', description:'按受注日查看对阵和各来源的赛前报价。', related:['prediction'] },
+  calendar: { title:'五大联赛赛程', short:'联赛赛程', parent:'data', group:'leagues', calendar:'upcoming', description:'查看联赛赛程与逐场赛前资料。开球时间以赛事公告为准。', related:['archive','trials'] },
+  'league-results': { title:'联赛赛果', parent:'data', group:'leagues', calendar:'results', description:'查看已收录的赛果及数据来源。', related:['archive'] },
+  form: { title:'球队战绩', parent:'data', group:'leagues', calendar:'form', description:'按已收录赛果查看球队近期表现与积分。', related:['archive'] },
+  weekly: { title:'周度赛前报价', short:'周度报价', parent:'data', group:'prices', calendar:'weekly', description:'查看 Football-Data 本期公布的赛前报价。' },
+  odds: { title:'国际赔率', parent:'data', group:'prices', description:'按联赛和赛事查看已保存快照。', related:['odds-settings'] },
+  archive: { title:'历史赔率与赛果', short:'历史档案', parent:'data', group:'prices', description:'查阅历史报价、赛果和当前采用的档案版本。', related:['market-backtest','form'] },
+  reference: { title:'德甲参考数据', parent:'data', description:'OpenLigaDB 社区赛程、赛果和积分榜。', related:['calendar','form'] },
+  history: { title:'历史预测', group:'history', description:'回看已完成的竞彩预测和当时采用的赛前资料。' },
+  trials: { title:'赛程试跑记录', short:'赛程试跑', parent:'history', group:'history', description:'核对联赛赛前试跑的输入和引用证据。', related:['calendar'] },
+  'market-backtest': { title:'市场基准回测', parent:'history', group:'history', description:'用历史赛前报价和实际赛果建立市场对照。', related:['archive'] },
+  'demo-backtest': { title:'演示回测', parent:'history', group:'history', description:'用虚构样本检查回测流程和指标。', related:['strategies'] },
+  strategies: { title:'策略管理', description:'查看策略版本、输入模块和验收书签。', related:['settings','market-backtest'] },
+  settings: { title:'大模型配置', group:'settings', description:'选择平台、检查连接并保存常用预测模型。' },
+  'odds-settings': { title:'赔率接口配置', parent:'settings', group:'settings', description:'管理 The Odds API 密钥并检查额度和连接。', related:['odds'] },
+  sources: { title:'数据源状态', parent:'settings', group:'settings', description:'核对服务状态、已入库覆盖范围和数据来源。', related:['data'] },
+};
+
+const pageGroups = {
+  leagues:['calendar','league-results','form'],
+  prices:['weekly','odds','archive'],
+  history:['history','trials','market-backtest','demo-backtest'],
+  settings:['settings','odds-settings','sources'],
+};
+const primaryLinks = [...document.querySelectorAll('.workspace-nav a')];
+const panels = [...document.querySelectorAll('[data-page]')];
+const sectionNav = document.getElementById('section-nav');
+const sectionReturn = document.getElementById('section-return');
+const relatedLinks = document.getElementById('related-links');
+const viewTitle = document.getElementById('view-title');
+
+const leagueSources = [
+  ['en.1','E0','soccer_epl'], ['es.1','SP1','soccer_spain_la_liga'],
+  ['de.1','D1','soccer_germany_bundesliga'], ['it.1','I1','soccer_italy_serie_a'],
+  ['fr.1','F1','soccer_france_ligue_one'],
+];
+const leagueControls = { 'calendar-league':0, 'archive-league':1, 'archive-backtest-league':1, 'weekly-league':1, 'odds-league':2 };
+let selectedLeague;
+
+document.addEventListener('change', event => {
+  const control = event.target;
+  if (Object.hasOwn(leagueControls,control.id)) {
+    selectedLeague = leagueSources.find(codes => codes[leagueControls[control.id]] === control.value);
+  }
+});
+
+function preferredLeague(control) {
+  const preferred = selectedLeague?.[leagueControls[control.id]];
+  return [...control.options].some(option => option.value === preferred) ? preferred : control.value;
+}
+
+function pageLink(section, current) {
+  const link = document.createElement('a');
+  link.href = '#' + section;
+  link.textContent = pages[section].short ?? pages[section].title;
+  if (section === current) link.setAttribute('aria-current','page');
+  return link;
+}
+
+async function refreshSourceOverview() {
+  const setStatus = async (id, request, format) => {
+    const status = document.getElementById(id);
+    status.textContent = '正在检查';
+    try { status.textContent = format(await request); }
+    catch { status.textContent = '暂时无法读取'; }
+  };
+  void refreshHealth();
+  void setStatus('odds-source-summary',api('/odds'),data => {
+    hostedOddsConfigured = data.configured;
+    return oddsSession ? (oddsStored ? '浏览器已保存' : '本次启用') : data.configured ? '服务端已配置' : '待配置 The Odds API';
+  });
+  void setStatus('archive-source-summary',api('/odds/archive?league=D1'),data =>
+    data.coverage.length ? data.coverage.map(row => row.label + ' ' + row.total + ' 场').join(' · ') : '暂无入库档案');
+}
+
+function showView(event) {
+  const hash = location.hash.slice(1);
+  const id = Object.hasOwn(pages,hash) ? hash : 'prediction';
+  const page = pages[id];
+  const parent = page.parent ?? id;
+  document.querySelector('main').dataset.section = id;
+  for (const link of primaryLinks) {
+    link.classList.toggle('section-active',link.hash === '#' + parent);
+    if (link.hash === '#' + id) link.setAttribute('aria-current','page');
+    else if (link.hash === '#' + parent) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+  document.title = page.title + ' · 足球竞彩智能分析 3.0';
+  viewTitle.textContent = page.title;
+  document.getElementById('view-description').textContent = page.description;
+  sectionReturn.hidden = !page.parent;
+  if (page.parent) {
+    sectionReturn.href = '#' + page.parent;
+    sectionReturn.textContent = ({ data:'数据中心', history:'历史与回测', settings:'系统设置' })[page.parent];
+  }
+  const tabs = pageGroups[page.group] ?? [];
+  sectionNav.replaceChildren(...tabs.map(section => pageLink(section,id)));
+  sectionNav.hidden = !tabs.length;
+  const related = page.related ?? [];
+  relatedLinks.replaceChildren(...related.map(section => pageLink(section)));
+  relatedLinks.hidden = !related.length;
+  const panel = (page.calendar ? 'calendar' : id) + '-panel';
+  for (const element of panels) element.hidden = element.id !== panel;
+
+  if (page.calendar) {
+    if (calendarView !== page.calendar && calendarBusy) {
+      calendarMatches.replaceChildren();
+      weeklyPanel.hidden = teamForm.hidden = calendarSourceNote.hidden = true;
+      calendarStatus.textContent = '正在读取 ' + page.title + '…';
+    }
+    calendarView = page.calendar;
+    document.getElementById('calendar-title').textContent = {
+      upcoming:'待赛场次', results:'完赛场次', form:'积分与近况', weekly:'本期报价',
+    }[calendarView];
+    document.getElementById('calendar-view-note').textContent = {
+      upcoming:'展开一场比赛即可查看资料覆盖、近况和模型输入。', results:'仅显示来源已收录的比赛和实际比分。',
+      form:'优先采用当前历史档案。暂无档案时使用联赛赛果。', weekly:'覆盖范围随发布批次变化，可上传原始 CSV。',
+    }[calendarView];
+    calendarLeague.value = preferredLeague(calendarLeague);
+    void loadCalendar();
+  } else if (id === 'prediction') {
+    if (!predictionSchedule && !loadingFixtures) void showMatches();
+    void refreshEngine();
+  } else if (id === 'archive') {
+    if (!archiveBusy) {
+      const league = preferredLeague(archiveLeague);
+      if (league !== archiveLeague.value) {
+        archiveLatest = null;
+        archivePage = 0;
+        archiveLeague.value = league;
+      }
+      void loadArchive();
+    }
+  } else if (id === 'market-backtest') {
+    archiveBacktestLeague.value = preferredLeague(archiveBacktestLeague);
+    void refreshArchiveBacktest();
+  } else if (id === 'odds') {
+    oddsLeague.value = preferredLeague(oddsLeague);
+    void refreshOdds();
+  } else {
+    const loaders = { jingcai:loadJingcaiSchedule, history:refreshHistory, trials:refreshFixtureTrials,
+      'demo-backtest':refreshBacktest, strategies:refreshEngine, settings:refreshEngine,
+      'odds-settings':refreshOddsSettings, sources:refreshSourceOverview, reference:refreshSource };
+    if (loaders[id]) void loaders[id]();
+  }
+  if (event?.type === 'hashchange') viewTitle.focus();
+}
+window.addEventListener('hashchange', showView);
+
+const dateInput = document.getElementById('match-date');
+const matchList = document.getElementById('match-list');
+const summary = document.getElementById('match-summary');
+const empty = document.getElementById('match-empty');
+const rowTemplate = document.getElementById('match-row');
+const predictSelected = document.getElementById('predict-selected');
+const predictAll = document.getElementById('predict-all');
+const taskPanel = document.querySelector('.task-panel');
+const taskMatches = document.getElementById('task-matches');
+const taskStatus = document.getElementById('task-status');
+const taskProgress = document.getElementById('task-progress');
+const cancelTask = document.getElementById('cancel-task');
+const resumeTask = document.getElementById('resume-task');
+const predictionTaskStorageKey = 'jingcai.prediction-task';
+let savedPrediction;
+const results = document.getElementById('results');
+const resultList = document.getElementById('result-list');
+const resultTemplate = document.getElementById('result-card');
+const resultTime = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23',
+});
+
+let runningTask = null;
+let fixtureRequest = 0;
+let loadingFixtures = false;
+let displayedFixtureKey;
+let predictionSchedule;
+const predictionSource = document.getElementById('prediction-source');
+
+
+async function fetchWithTimeout(url, { signal: externalSignal, ...options }, timeoutMs, readResponse) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, timeoutMs);
+  if (externalSignal?.aborted) abort();
+  else externalSignal?.addEventListener('abort', abort, { once: true });
+  try {
+    return await readResponse(await fetch(url, { ...options, signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', abort);
+  }
+}
+
+async function api(path, { timeoutMs, ...options } = {}) {
+  if (document.documentElement.hasAttribute('data-public-preview') && options.method && options.method !== 'GET') {
+    throw new Error('公开预览仅开放数据浏览。');
+  }
+  const longRequest = path.startsWith('/sources/jingcai-markets') || (options.method === 'POST' && (path === '/sources/openligadb' ||
+    path.startsWith('/odds/archive') || path.startsWith('/odds/weekly') ||
+    path.startsWith('/sources/openfootball') || path.startsWith('/engine/')));
+  return fetchWithTimeout('/api' + path, options, timeoutMs ?? (longRequest ? 22000 : 10000), async response => {
+    const data = await response.json();
+    if (!response.ok) {
+      const failure = new Error(data.error || '云端接口请求失败。');
+      failure.status = response.status;
+      if (data.dataAssessment) failure.dataAssessment = data.dataAssessment;
+      throw failure;
+    }
+    return data;
+  });
+}
+
+async function refreshHealth() {
+  const status = document.getElementById('api-health');
+  status.textContent = '正在检查';
+  try {
+    const health = await api('/health');
+    status.textContent = health.database === 'ok' ? '运行正常 · 预测引擎数据库已连接' : '状态异常';
+  } catch {
+    status.textContent = '连接失败';
+  }
+}
+
+let connectionChanges;
+try { connectionChanges = new BroadcastChannel('jingcai.connections'); } catch {}
+
+function accessBrowserConnection(mode, action) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('jingcai-connections', 1);
+    let blocked = false;
+    open.onupgradeneeded = () => open.result.createObjectStore('connections');
+    open.onerror = () => reject(open.error);
+    open.onblocked = () => {
+      blocked = true;
+      reject(new Error('浏览器配置存储正在使用。'));
+    };
+    open.onsuccess = () => {
+      const db = open.result;
+      if (blocked) { db.close(); return; }
+      try {
+        const transaction = db.transaction('connections', mode);
+        const request = action(transaction.objectStore('connections'));
+        transaction.oncomplete = () => { db.close(); resolve(request.result); };
+        transaction.onabort = () => { db.close(); reject(request.error ?? transaction.error); };
+      } catch (failure) {
+        db.close();
+        reject(failure);
+      }
+    };
+  });
+}
+
+async function readBrowserConnection(slot) {
+  const entry = await accessBrowserConnection('readonly', store => store.get(slot));
+  if (!entry) return null;
+  const parameters = { name:'AES-GCM', iv:entry.iv, additionalData:new TextEncoder().encode(slot) };
+  const plain = await crypto.subtle.decrypt(parameters, entry.key, entry.ciphertext);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+async function storeBrowserConnection(slot, configuration) {
+  if (configuration) {
+    const key = await crypto.subtle.generateKey({ name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const parameters = { name:'AES-GCM', iv, additionalData:new TextEncoder().encode(slot) };
+    const ciphertext = await crypto.subtle.encrypt(parameters, key, new TextEncoder().encode(JSON.stringify(configuration)));
+    await accessBrowserConnection('readwrite', store => store.put({ key, iv, ciphertext }, slot));
+  } else {
+    await accessBrowserConnection('readwrite', store => store.delete(slot));
+  }
+  try { connectionChanges?.postMessage(slot); } catch {}
+}
+
+const validApiKey = key => typeof key === 'string' && /^[\x21-\x7e]{1,1024}$/.test(key);
+
+const modelForm = document.getElementById('model-session-form');
+const modelSettings = document.getElementById('settings-panel');
+const modelService = document.getElementById('model-service');
+const modelKey = document.getElementById('model-key');
+const modelControls = document.getElementById('model-key-controls');
+const modelPicker = document.getElementById('model-picker');
+const modelChoice = document.getElementById('model-choice');
+const modelTrialLink = document.getElementById('model-trial-link');
+const modelStatus = document.getElementById('model-connection-status');
+const discoverModels = document.getElementById('discover-models');
+const pasteModelKey = document.getElementById('paste-model-key');
+const clearModelButton = document.getElementById('clear-model-session');
+const saveModelButton = document.getElementById('save-model-configuration');
+const modelServiceNames = { openai: 'OpenAI', deepseek: 'DeepSeek', openrouter: 'OpenRouter', siliconflow: '硅基流动' };
+const hostedModelControls = document.getElementById('hosted-model-controls');
+const discoverHostedModels = document.getElementById('discover-hosted-models');
+const hostedModelPicker = document.getElementById('hosted-model-picker');
+const hostedModelChoice = document.getElementById('hosted-model-choice');
+const hostedModelStatus = document.getElementById('hosted-model-status');
+const hostedModelStorageKey = 'jingcai.siliconflow.model';
+let modelDiscovery = null;
+let modelSession = null;
+let modelDraft = null;
+let modelStored = false;
+let modelWriting = false;
+let modelEdit = 0;
+let hostedModel;
+let hostedModelChoiceId = '';
+let hostedModelCatalog;
+let modelPasteRequest = 0;
+
+try {
+  const saved = localStorage.getItem(hostedModelStorageKey) ?? '';
+  if (/^[a-z0-9][a-z0-9._:/-]{0,199}$/i.test(saved) && !/^sk-/i.test(saved)) hostedModelChoiceId = saved;
+} catch {}
+
+function selectedHostedModel(configuration = hostedModel) {
+  const fallback = configuration?.configured ? configuration.model : '';
+  if (!configuration?.catalogAvailable) return fallback;
+  const selected = hostedModelChoiceId || fallback;
+  return !hostedModelCatalog || hostedModelCatalog.includes(selected) ? selected : '';
+}
+
+function activeBrowserModel(configuration = hostedModel) {
+  return hostedModelChoiceId && selectedHostedModel(configuration) ? null : modelSession;
+}
+
+function renderModelConfiguration() {
+  const fixtureProvider = document.getElementById('fixture-provider');
+  const selected = selectedHostedModel();
+  const browserModel = activeBrowserModel();
+  hostedModelControls.hidden = !hostedModel?.catalogAvailable;
+  modelTrialLink.hidden = !(browserModel || selected);
+  if (browserModel) fixtureProvider.textContent = modelServiceNames[browserModel.provider] + ' · ' + browserModel.model +
+    (modelStored ? ' · 浏览器已保存' : ' · 本次启用');
+  else if (selected) fixtureProvider.textContent = modelServiceNames[hostedModel.id] + ' · ' + selected + ' · 服务端密钥';
+  else if (hostedModel?.catalogAvailable) fixtureProvider.textContent = '硅基流动 · 服务端密钥已配置，请拉取模型并选择';
+  else fixtureProvider.textContent = hostedModel === null ? '引擎状态读取失败' : '未选择模型';
+  const status = document.getElementById('prediction-model');
+  if (browserModel || selected) status.textContent = fixtureProvider.textContent;
+  else {
+    const link = document.createElement('a');
+    link.href = '#settings';
+    link.textContent = '前往系统设置选择模型';
+    status.replaceChildren(link);
+  }
+  modelKey.placeholder = modelSession?.provider === modelService.value ? '使用已启用的密钥，可输入新密钥' : '粘贴 API Key';
+  modelService.disabled = modelKey.disabled = pasteModelKey.disabled = clearModelButton.disabled = modelWriting;
+  discoverModels.disabled = modelWriting || Boolean(modelDiscovery);
+  modelChoice.disabled = modelWriting || !modelDraft;
+  saveModelButton.disabled = modelWriting || !modelDraft || !modelChoice.value;
+  updateSelection();
+}
+
+function pageApiPostOptions(configuration) {
+  if (!configuration) return { method: 'POST' };
+  return {
+    method: 'POST',
+    cache: 'no-store',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(configuration),
+  };
+}
+
+function cancelModelDiscovery() {
+  modelDiscovery?.abort();
+  modelDiscovery = null;
+}
+
+function showModelOptions(models, selected) {
+  fillModelChoices(modelChoice, models, selected);
+  modelPicker.hidden = !models.length;
+}
+
+function resetModelEditor() {
+  modelPasteRequest++;
+  cancelModelDiscovery();
+  modelDraft = modelSession?.provider === modelService.value ? modelSession : null;
+  showModelOptions(modelDraft ? [modelDraft.model] : [], modelDraft?.model);
+  modelKey.value = '';
+  if (document.activeElement === modelKey) modelKey.blur();
+  modelSettings.style.paddingBlockEnd = '';
+  modelControls.hidden = !modelService.value;
+  renderModelConfiguration();
+}
+
+modelService.addEventListener('change', () => {
+  modelEdit++;
+  resetModelEditor();
+  modelStatus.textContent = '';
+});
+
+function keepModelKeyVisible() {
+  const viewport = window.visualViewport;
+  const top = viewport?.offsetTop ?? 0;
+  const height = viewport?.height ?? window.innerHeight;
+  const keyboardInset = Math.max(0, Math.ceil(window.innerHeight - height));
+  if (document.activeElement !== modelKey) {
+    if (!keyboardInset) modelSettings.style.paddingBlockEnd = '';
+    return;
+  }
+  modelSettings.style.paddingBlockEnd = keyboardInset ? keyboardInset + 'px' : '';
+  const bounds = modelKey.getBoundingClientRect();
+  if (bounds.top < top + 16 || bounds.bottom > top + height - Math.min(96, height / 3)) {
+    window.scrollBy(0, bounds.top - top - Math.min(72, height / 4));
+  }
+}
+
+modelKey.addEventListener('focus', () => requestAnimationFrame(keepModelKeyVisible));
+modelKey.addEventListener('blur', () => requestAnimationFrame(keepModelKeyVisible));
+function editModelKey() {
+  modelEdit++;
+  modelPasteRequest++;
+  cancelModelDiscovery();
+  modelDraft = null;
+  showModelOptions([]);
+  if (modelKey.value) modelStatus.textContent = '点「检测连接并拉取模型」检查新密钥。';
+  renderModelConfiguration();
+}
+modelKey.addEventListener('input', editModelKey);
+window.visualViewport?.addEventListener('resize', keepModelKeyVisible);
+
+modelKey.addEventListener('paste', event => {
+  if (modelService.value !== 'siliconflow') return;
+  const key = event.clipboardData?.getData('text/plain').trim();
+  if (!key) return;
+  event.preventDefault();
+  modelKey.value = key;
+  editModelKey();
+  void loadModelsForPage();
+});
+
+pasteModelKey.addEventListener('click', async () => {
+  const request = ++modelPasteRequest;
+  try {
+    const key = (await navigator.clipboard.readText()).trim();
+    if (request !== modelPasteRequest) return;
+    if (!validApiKey(key)) {
+      modelStatus.textContent = '剪贴板中没有可用的密钥，请复制后再粘贴。';
+      return;
+    }
+    modelKey.value = key;
+    editModelKey();
+    if (modelService.value === 'siliconflow') void loadModelsForPage();
+    else modelStatus.textContent = '密钥已粘贴，点「检测连接并拉取模型」继续。';
+  } catch {
+    if (request !== modelPasteRequest) return;
+    modelKey.focus({ preventScroll: true });
+    modelKey.scrollIntoView({ block: 'center' });
+    modelStatus.textContent = '浏览器未允许读取剪贴板。可长按密钥框手动粘贴。';
+  }
+});
+
+async function restoreBrowserModel() {
+  const edit = ++modelEdit;
+  try {
+    const saved = await readBrowserConnection('model');
+    if (edit !== modelEdit || modelWriting || (!saved && !modelStored)) return;
+    if (saved && (!Object.hasOwn(modelServiceNames, saved.provider) ||
+        !validApiKey(saved.key) || typeof saved.model !== 'string' || !saved.model)) {
+      throw new Error('保存的模型配置无效。');
+    }
+    if (modelStored && saved?.provider === modelSession.provider &&
+        saved.key === modelSession.key && saved.model === modelSession.model) return;
+    modelSession = saved;
+    modelStored = Boolean(saved);
+    if (saved) modelService.value = saved.provider;
+    resetModelEditor();
+    modelStatus.textContent = saved ? '已恢复保存的模型配置。' : '已清除浏览器模型配置。';
+  } catch {
+    if (edit === modelEdit) modelStatus.textContent = '暂无法读取浏览器中保存的模型配置。';
+  }
+}
+
+async function changeBrowserModel(configuration) {
+  if (modelWriting) return;
+  modelEdit++;
+  modelPasteRequest++;
+  cancelModelDiscovery();
+  modelWriting = true;
+  renderModelConfiguration();
+  try {
+    let stored = true;
+    try {
+      await storeBrowserConnection('model', configuration);
+    } catch {
+      if (!configuration) {
+        modelStatus.textContent = '清除浏览器模型配置失败，请重试。';
+        return;
+      }
+      stored = false;
+    }
+    modelSession = configuration;
+    modelStored = Boolean(configuration && stored);
+    if (configuration) {
+      setPreferredHostedModel('');
+      modelDraft = configuration;
+      modelStatus.textContent = stored ? '模型和密钥已保存，可在比赛预测中使用。'
+        : '此浏览器暂无法保存配置。模型已启用，重新打开后需要再配置。';
+    } else {
+      resetModelEditor();
+      modelStatus.textContent = '已清除浏览器模型配置。';
+    }
+  } finally {
+    modelWriting = false;
+    renderModelConfiguration();
+  }
+}
+
+saveModelButton.addEventListener('click', () => {
+  if (modelDraft && modelChoice.value) void changeBrowserModel({ ...modelDraft, model:modelChoice.value });
+});
+clearModelButton.addEventListener('click', () => void changeBrowserModel(null));
+
+async function refreshEngine() {
+  const provider = document.getElementById('engine-provider');
+  const strategy = document.getElementById('engine-strategy');
+  try {
+    const engine = await api('/engine');
+    provider.textContent = `模拟模型 · ${engine.provider.model}`;
+    strategy.textContent = engine.strategy;
+    hostedModel = engine.fixtureProvider;
+    const items = engine.modules.map(([id, label]) => {
+      const item = document.createElement('li');
+      item.textContent = id + ' · ' + label;
+      return item;
+    });
+    document.getElementById('engine-modules').replaceChildren(...items);
+  } catch {
+    hostedModel = null;
+    provider.textContent = strategy.textContent = '引擎状态读取失败';
+  }
+  renderModelConfiguration();
+}
+
+modelChoice.addEventListener('change', () => {
+  modelEdit++;
+  modelStatus.textContent = modelChoice.value ? '点「保存模型配置」将所选模型设为常用。' : '请选择一个预测模型。';
+  renderModelConfiguration();
+});
+
+function modelCatalogError(result, provider) {
+  const messages = {
+    authentication_failed: provider === 'siliconflow' ? '硅基流动拒绝了该密钥，请核对是否从硅基流动中国站复制了完整的 Key。'
+      : '密钥验证失败，请检查是否使用了所选平台的密钥。',
+    payment_required: '平台报告账户额度不足。',
+    access_denied: '平台拒绝访问，请检查密钥的模型读取权限。',
+    model_unavailable: '未找到模型列表。',
+    rate_limited: '平台暂时限流，请稍后再试。',
+    upstream_error: '平台暂时无法完成检查。',
+    invalid_response: '平台返回的模型列表格式不符合预期。',
+    timeout: '连接检查超时。',
+    unavailable: '站点暂时无法连接所选平台。',
+  };
+  return (messages[result.status] ?? '连接状态未知。') + (result.httpStatus ? '（HTTP ' + result.httpStatus + '）' : '');
+}
+
+function fillModelChoices(control, models, selected = '') {
+  control.replaceChildren(new Option('请选择模型', ''), ...models.map(model => new Option(model, model)));
+  control.value = models.includes(selected) ? selected : '';
+}
+
+function setPreferredHostedModel(value) {
+  hostedModelChoiceId = value;
+  hostedModelChoice.value = value;
+  try { localStorage.setItem(hostedModelStorageKey, value); } catch {}
+}
+
+hostedModelChoice.addEventListener('change', () => {
+  setPreferredHostedModel(hostedModelChoice.value);
+  hostedModelStatus.textContent = hostedModelChoiceId ? '已选模型。比赛预测和联赛试跑将使用服务端密钥。' : '请选择模型。';
+  renderModelConfiguration();
+});
+
+discoverHostedModels.addEventListener('click', async () => {
+  discoverHostedModels.disabled = hostedModelChoice.disabled = true;
+  hostedModelStatus.textContent = '正在用服务端密钥读取硅基流动模型…';
+  try {
+    const result = await api('/engine/hosted-models', { method:'POST', cache:'no-store' });
+    if (result.status !== 'connected') {
+      hostedModelStatus.textContent = modelCatalogError(result, 'siliconflow');
+      return;
+    }
+    const before = selectedHostedModel();
+    hostedModelCatalog = result.models;
+    fillModelChoices(hostedModelChoice, result.models, selectedHostedModel());
+    hostedModelPicker.hidden = !result.models.length;
+    hostedModelStatus.textContent = result.models.length
+      ? '已读取 ' + result.models.length + ' 个模型。' + (before && !hostedModelChoice.value ? '原模型未出现在清单中，请重新选择。' : '')
+      : '连接成功，平台没有返回可供预测的对话模型。';
+    renderModelConfiguration();
+  } catch (failure) {
+    hostedModelStatus.textContent = failure.status === 503 ? failure.message : '暂时无法读取硅基流动模型清单，请重试。';
+  } finally {
+    discoverHostedModels.disabled = hostedModelChoice.disabled = false;
+  }
+});
+
+async function loadModelsForPage() {
+  if (modelWriting) return;
+  const provider = modelService.value;
+  const existing = modelSession?.provider === provider ? modelSession : null;
+  const key = modelKey.value.trim() || modelDraft?.key || existing?.key;
+  if (!provider || !validApiKey(key)) {
+    modelStatus.textContent = '请选择平台并填写有效的 API 密钥。';
+    return;
+  }
+  editModelKey();
+  if (document.activeElement === modelKey) modelKey.blur();
+  const discovery = new AbortController();
+  modelDiscovery = discovery;
+  discoverModels.disabled = true;
+  modelStatus.textContent = '正在连接 ' + modelServiceNames[provider] + ' 并读取模型…';
+  try {
+    const result = await api('/engine/models', { ...pageApiPostOptions({ provider, key }), signal: discovery.signal });
+    if (modelDiscovery !== discovery) return;
+    if (result.status !== 'connected') {
+      modelStatus.textContent = modelCatalogError(result, provider);
+      return;
+    }
+    if (!result.models.length) {
+      modelStatus.textContent = '连接成功，平台没有返回可供试跑的文本模型。';
+      return;
+    }
+    modelDraft = { provider, key };
+    modelKey.value = '';
+    showModelOptions(result.models, existing?.key === key ? existing.model : '');
+    modelStatus.textContent = '连接成功 · 已读取 ' + result.models.length + ' 个模型。请选择并保存。';
+  } catch (failure) {
+    if (modelDiscovery === discovery) {
+      modelStatus.textContent = failure.name === 'TimeoutError' ? '站点连接检查超时，请重试。'
+        : '站点接口暂时无法读取，请重试。';
+    }
+  } finally {
+    if (modelDiscovery === discovery) {
+      modelDiscovery = null;
+      renderModelConfiguration();
+    }
+  }
+}
+
+modelForm.addEventListener('submit', event => {
+  event.preventDefault();
+  void loadModelsForPage();
+});
+
+const collectSource = document.getElementById('collect-source');
+const sourceStatus = document.getElementById('source-status');
+let sourcePending = false;
+
+function addSourceDataset(title, dataset, headers, rows) {
+  const card = document.createElement('section');
+  card.className = 'result-card source-dataset';
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const meta = document.createElement('p');
+  meta.className = 'result-meta';
+  card.append(heading, meta);
+  if (!dataset) {
+    meta.textContent = '暂无采集记录。';
+  } else {
+    meta.textContent = `采集时间（北京时间） ${resultTime.format(dataset.capturedAt)} · ${dataset.acquisition === 'browser' ? '浏览器直连 · ' : ''}`;
+    const link = document.createElement('a');
+    link.href = dataset.endpoint;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = '原始数据接口';
+    meta.append(link);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'source-table-wrap';
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', title);
+    const table = document.createElement('table');
+    table.className = 'source-table';
+    const head = table.createTHead().insertRow();
+    for (const name of headers) {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = name;
+      head.append(cell);
+    }
+    const body = table.createTBody();
+    for (const values of rows) {
+      const row = body.insertRow();
+      for (const value of values) row.insertCell().textContent = value;
+    }
+    wrap.append(table);
+    card.append(wrap);
+  }
+  document.getElementById('source-datasets').append(card);
+}
+
+function renderSource(data) {
+  const states = {
+    idle: '尚未采集', collecting: '正在采集', ready: '已检查数据源',
+    partial: '部分采集失败，保留上次可用数据', unavailable: '数据源暂不可用',
+  };
+  sourceStatus.textContent = states[data.state];
+  const timing = document.getElementById('source-timing');
+  timing.hidden = data.attemptedAt === null;
+  timing.textContent = data.attemptedAt === null ? '' : `最近尝试（北京时间） ${resultTime.format(data.attemptedAt)} · ` +
+    (data.nextAttemptAt > Date.now() ? `${resultTime.format(data.nextAttemptAt)} 后可向上游重新采集` : '可向上游重新采集');
+  const issues = document.getElementById('source-issues');
+  issues.replaceChildren(...data.issues.map(issue => {
+    const item = document.createElement('li');
+    item.textContent = issue;
+    return item;
+  }));
+  issues.hidden = data.issues.length === 0;
+  document.getElementById('source-datasets').replaceChildren();
+  const { fixtures, standings } = data.datasets;
+  addSourceDataset(fixtures ? `德甲 ${fixtures.season}/${fixtures.season + 1} · 第 ${fixtures.round} 轮` : '德甲赛程与赛果',
+    fixtures, ['开赛（北京时间）', '主队', '客队', '赛果', '球场'],
+    fixtures?.rows.map(match => [
+      resultTime.format(new Date(match.kickoff)), match.home, match.away,
+      match.score ? match.score.join('–') : match.status === 'finished' ? '完场比分缺失' : '未完赛',
+      match.venue ?? '暂无资料',
+    ]));
+  addSourceDataset(standings ? `德甲 ${standings.season}/${standings.season + 1} · 积分榜` : '德甲积分榜',
+    standings, ['排名', '球队', '积分', '场次', '胜', '平', '负', '进球', '失球'],
+    standings?.rows.map(team => [team.rank, team.team, team.points, team.matches,
+      team.won, team.draw, team.lost, team.goals, team.conceded]));
+}
+
+async function browserOpenLiga(path) {
+  const raw = await fetchWithTimeout('https://api.openligadb.de/' + path, {
+    headers: { Accept: 'application/json' },
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    redirect: 'error',
+  }, 8000, response => {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.text();
+  });
+  if (new TextEncoder().encode(raw).length > 90_000) throw new Error('响应过大');
+  return raw;
+}
+
+async function collectFromBrowser(data) {
+  const send = payload => api('/sources/openligadb/browser', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  });
+  const { ticket } = await send({ action: 'claim' });
+  if (!ticket) return data;
+  sourceStatus.textContent = '云端连接失败，正在从浏览器连接公开数据源…';
+  const payload = { action: 'save', ticket };
+  try {
+    payload.fixtures = await browserOpenLiga('getmatchdata/bl1');
+    const season = JSON.parse(payload.fixtures)[0]?.leagueSeason;
+    if (Number.isInteger(season) && season >= 1963 && season <= 2200) {
+      payload.standings = await browserOpenLiga('getbltable/bl1/' + season);
+    }
+  } catch {
+    // Missing responses are sent as missing so the database preserves any earlier snapshots.
+  }
+  return send(payload);
+}
+
+async function refreshSource(method = 'GET') {
+  if (sourcePending) return;
+  sourcePending = true;
+  collectSource.disabled = true;
+  if (method === 'POST') sourceStatus.textContent = '正在采集或读取最近快照…';
+  try {
+    const data = await api('/sources/openligadb', { method });
+    renderSource(method === 'POST' && data.browserAvailable ? await collectFromBrowser(data) : data);
+  } catch {
+    sourceStatus.textContent = '采集接口暂不可用，已有页面数据已保留。';
+  } finally {
+    sourcePending = false;
+    collectSource.disabled = false;
+  }
+}
+
+collectSource.addEventListener('click', () => refreshSource('POST'));
+
+const replayOdds = document.getElementById('replay-odds');
+const oddsStatus = document.getElementById('odds-status');
+const oddsEvent = document.getElementById('odds-event');
+const oddsLeague = document.getElementById('odds-league');
+const oddsHistory = document.getElementById('odds-history');
+let displayedMarkets = {};
+let oddsHistoryRequest = 0;
+let chartObservations = [];
+
+function drawOddsComparison(observations) {
+  const panel = document.getElementById('odds-chart');
+  const international = observations.filter(row => row.market === 'international_1x2');
+  const jingcai = observations.filter(row => row.market === 'jingcai_1x2');
+  panel.hidden = !international.length || !jingcai.length;
+  if (panel.hidden) return;
+
+  const canvas = document.getElementById('odds-canvas');
+  const width = Math.min(680, panel.clientWidth);
+  if (!width) return;
+  const height = Math.max(158, Math.round(width * 210 / 680));
+  const density = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * density);
+  canvas.height = Math.round(height * density);
+  const plot = canvas.getContext('2d');
+  if (!plot) return;
+  plot.scale(canvas.width / width,canvas.height / height);
+  const left = 45;
+  const right = width - 15;
+  const top = 17;
+  const range = height - 38;
+  const prices = [...international, ...jingcai].map(row => row.prices.home);
+  const min = Math.min(...prices) - 0.02;
+  const max = Math.max(...prices) + 0.02;
+  const dates = [...new Set([...international, ...jingcai].map(row => row.capturedAt))].sort((a, b) => a - b);
+  plot.font = '12px system-ui';
+  plot.fillStyle = '#50635b';
+  for (const ratio of [0, 0.5, 1]) {
+    const y = top + ratio * range;
+    plot.strokeStyle = '#dbe4df';
+    plot.lineWidth = 1;
+    plot.beginPath();
+    plot.moveTo(left, y);
+    plot.lineTo(right, y);
+    plot.stroke();
+    plot.fillText((max - ratio * (max - min)).toFixed(2), 5, y + 4);
+  }
+  for (const [rows, color] of [[international, '#245bcd'], [jingcai, '#36445a']]) {
+    const points = rows.map(row => [
+      left + (right - left) * dates.indexOf(row.capturedAt) / Math.max(1, dates.length - 1),
+      top + range * (max - row.prices.home) / (max - min),
+    ]);
+    plot.strokeStyle = plot.fillStyle = color;
+    plot.lineWidth = 2;
+    plot.beginPath();
+    points.forEach(([x, y], index) => index ? plot.lineTo(x, y) : plot.moveTo(x, y));
+    plot.stroke();
+    for (const [x, y] of points) {
+      plot.beginPath();
+      plot.arc(x, y, 4, 0, 2 * Math.PI);
+      plot.fill();
+    }
+  }
+}
+
+function renderOddsHistory({event, observations}) {
+  oddsHistory.replaceChildren();
+  chartObservations = observations;
+  drawOddsComparison(observations);
+  oddsStatus.textContent = `${event.provider === 'replay' ? '演示数据 · 模拟时间' : 'The Odds API'} · 开赛 ${resultTime.format(event.kickoff)}`;
+  const groups = new Map();
+  for (const row of observations) {
+    const key = row.market + ' / ' + row.bookmaker;
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
+  }
+  for (const rows of groups.values()) {
+    const first = rows[0];
+    const card = document.createElement('section');
+    card.className = 'result-card source-dataset';
+    const heading = document.createElement('h3');
+    heading.textContent = displayedMarkets[first.market] + ' · ' + first.bookmaker;
+    const wrap = document.createElement('div');
+    wrap.className = 'source-table-wrap';
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', heading.textContent);
+    const table = document.createElement('table');
+    table.className = 'source-table';
+    const header = table.createTHead().insertRow();
+    const twoWay = first.market === 'international_asian_handicap';
+    const sides = twoWay ? ['主队报价', '平', '客队报价'] : ['主胜', '平', '客胜'];
+    for (const label of ['观测时间', '阶段', '主队让球', ...sides, '主队报价较首笔']) {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = label;
+      header.append(cell);
+    }
+    const body = table.createTBody();
+    for (const row of rows) {
+      const delta = row.prices.home - first.prices.home;
+      const labels = [row.first && '首次观测', row.nearKickoff && '临场', row.latest && '最新'].filter(Boolean);
+      const values = [resultTime.format(row.capturedAt), labels.join(' · ') || '赛前',
+        row.prices.line ?? '—', row.prices.home.toFixed(2), row.prices.draw?.toFixed(2) ?? '—',
+        row.prices.away.toFixed(2), row.prices.line === first.prices.line
+          ? (delta > 0 ? '+' : '') + delta.toFixed(2) : '盘口变化'];
+      const record = body.insertRow();
+      for (const value of values) record.insertCell().textContent = value;
+    }
+    wrap.append(table);
+    card.append(heading, wrap);
+    oddsHistory.append(card);
+  }
+  if (!observations.length) oddsHistory.textContent = '暂无有效赛前快照。';
+}
+
+async function loadOddsHistory(key) {
+  const version = ++oddsHistoryRequest;
+  try {
+    const data = await api('/odds?event=' + encodeURIComponent(key));
+    if (version === oddsHistoryRequest) renderOddsHistory(data);
+  } catch {
+    if (version === oddsHistoryRequest) oddsStatus.textContent = '赔率历史读取失败。';
+  }
+}
+
+let oddsListRequest = 0;
+async function refreshOdds(selected) {
+  const version = ++oddsListRequest;
+  ++oddsHistoryRequest;
+  const sport = oddsLeague.value || (oddsLeague.options.length === 1 ? selectedLeague?.[2] ?? '' : '');
+  try {
+    const data = await api('/odds' + (sport ? '?sport=' + encodeURIComponent(sport) : ''));
+    if (version !== oddsListRequest) return;
+    if (oddsLeague.options.length === 1) {
+      oddsLeague.append(...Object.entries(data.leagues).map(([key,label]) => new Option(label,key)));
+      if (Object.hasOwn(data.leagues,sport)) oddsLeague.value = sport;
+    }
+    displayedMarkets = data.markets;
+    hostedOddsConfigured = data.configured;
+    renderOddsConfiguration();
+    collectLiveOddsButton.textContent = sport
+      ? '采集' + (data.leagues[sport] ?? '所选联赛') + '实时赔率'
+      : '采集实时国际赔率（默认德甲）';
+    const run = document.getElementById('odds-run');
+    const last = data.lastRun;
+    run.hidden = !last;
+    if (last) run.textContent = `最近真实采集 · ${data.leagues[last.sport] ?? '未知联赛'} · ${resultTime.format(last.startedAt)} · 保存 ${last.saved} 条${last.error ? ' · ' + last.error : ''}`;
+    const current = selected ?? oddsEvent.value;
+    oddsEvent.replaceChildren(...data.events.map(event => {
+      const option = document.createElement('option');
+      option.value = event.key;
+      option.textContent = `${event.provider === 'replay' ? '演示' : data.leagues[event.sport]} · ${event.home} 对 ${event.away}`;
+      return option;
+    }));
+    if (data.events.some(event => event.key === current)) oddsEvent.value = current;
+    document.getElementById('odds-picker').hidden = !data.events.length;
+    if (oddsEvent.value) await loadOddsHistory(oddsEvent.value);
+    else oddsStatus.textContent = sport ? (oddsSession || hostedOddsConfigured ? '所选联赛暂无采集快照。' : '所选联赛暂无快照 · 待配置 The Odds API 密钥。')
+      : '暂无快照，可生成演示数据试用。';
+  } catch {
+    if (version === oddsListRequest) oddsStatus.textContent = '赔率历史接口暂不可用。';
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (!document.getElementById('odds-chart').hidden) drawOddsComparison(chartObservations);
+});
+oddsLeague.addEventListener('change', () => {
+  chartObservations = [];
+  oddsHistory.replaceChildren();
+  document.getElementById('odds-chart').hidden = true;
+  document.getElementById('odds-picker').hidden = true;
+  oddsStatus.textContent = '正在读取所选联赛…';
+  void refreshOdds();
+});
+oddsEvent.addEventListener('change', () => loadOddsHistory(oddsEvent.value));
+replayOdds.addEventListener('click', async () => {
+  replayOdds.disabled = true;
+  try {
+    const { key } = await api('/odds/replay', { method: 'POST' });
+    oddsLeague.value = '';
+    await refreshOdds(key);
+  } catch {
+    oddsStatus.textContent = '生成演示快照失败，请重试。';
+  } finally { replayOdds.disabled = false; }
+});
+
+const collectLiveOddsButton = document.getElementById('collect-live-odds');
+const checkOddsButton = document.getElementById('check-odds-connection');
+const oddsForm = document.getElementById('odds-session-form');
+const oddsKey = document.getElementById('odds-key');
+const saveOddsButton = oddsForm.querySelector('button[type=submit]');
+const clearOddsButton = document.getElementById('clear-odds-session');
+const oddsKeyState = document.getElementById('odds-key-state');
+const oddsConnectionStatus = document.getElementById('odds-connection');
+let oddsSession = null;
+let oddsStored = false;
+let oddsWriting = false;
+let oddsEdit = 0;
+let hostedOddsConfigured = false;
+
+function renderOddsConfiguration() {
+  document.getElementById('odds-source-summary').textContent = oddsSession
+    ? 'The Odds API · ' + (oddsStored ? '浏览器已保存' : '本次启用')
+    : hostedOddsConfigured ? 'The Odds API · 服务端已配置' : '待配置 The Odds API 密钥';
+  collectLiveOddsButton.hidden = !(oddsSession || hostedOddsConfigured);
+  oddsKey.placeholder = oddsSession ? '密钥已启用，可粘贴新密钥替换' : '粘贴 API Key';
+  oddsKeyState.textContent = oddsSession ? (oddsStored
+    ? '密钥已保存在此浏览器，可以检查连接或采集。'
+    : '密钥本次已启用。浏览器暂无法保存，重新打开后需要再配置。')
+    : hostedOddsConfigured ? '当前使用站点的服务端密钥。'
+      : '保存后，此浏览器会自动恢复密钥。';
+  oddsKey.disabled = saveOddsButton.disabled = clearOddsButton.disabled = oddsWriting;
+}
+
+async function refreshOddsSettings() {
+  renderOddsConfiguration();
+  try {
+    hostedOddsConfigured = (await api('/odds')).configured;
+    renderOddsConfiguration();
+  } catch {
+    // Keep any working browser configuration when the status request fails.
+  }
+}
+
+async function restoreBrowserOdds() {
+  const edit = ++oddsEdit;
+  try {
+    const saved = await readBrowserConnection('odds');
+    if (edit !== oddsEdit || oddsWriting) return;
+    if (saved && !validApiKey(saved.key)) throw new Error('保存的赔率配置无效。');
+    if (saved || oddsStored) {
+      if (oddsSession?.key !== saved?.key) {
+        oddsSession = saved;
+        oddsConnectionStatus.hidden = true;
+      }
+      oddsStored = Boolean(saved);
+    }
+    renderOddsConfiguration();
+  } catch {
+    if (edit === oddsEdit) {
+      oddsConnectionStatus.hidden = false;
+      oddsConnectionStatus.textContent = '暂无法读取浏览器中保存的赔率配置。';
+    }
+  }
+}
+
+async function changeBrowserOdds(configuration) {
+  if (oddsWriting) return;
+  oddsEdit++;
+  oddsWriting = true;
+  renderOddsConfiguration();
+  oddsConnectionStatus.hidden = false;
+  oddsConnectionStatus.textContent = configuration ? '正在保存…' : '正在清除…';
+  try {
+    let stored = true;
+    try {
+      await storeBrowserConnection('odds', configuration);
+    } catch {
+      if (!configuration) {
+        oddsConnectionStatus.textContent = '清除浏览器赔率配置失败，请重试。';
+        return;
+      }
+      stored = false;
+    }
+    oddsSession = configuration;
+    oddsStored = Boolean(configuration && stored);
+    oddsKey.value = '';
+    oddsConnectionStatus.textContent = configuration ? (stored ? '已保存 Odds 密钥。' : '已在本次启用。')
+      : '已清除浏览器中保存的 Odds 密钥。';
+  } finally {
+    oddsWriting = false;
+    renderOddsConfiguration();
+  }
+}
+
+oddsForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const key = oddsKey.value.trim();
+  if (!validApiKey(key)) {
+    oddsConnectionStatus.hidden = false;
+    oddsConnectionStatus.textContent = '请检查 The Odds API 密钥格式。';
+    return;
+  }
+  void changeBrowserOdds({ key });
+});
+
+clearOddsButton.addEventListener('click', () => void changeBrowserOdds(null));
+
+checkOddsButton.addEventListener('click',async () => {
+  const status = oddsConnectionStatus;
+  const configuration = oddsSession;
+  const messages = {
+    unconfigured:'请先保存 The Odds API 密钥，或配置站点的服务端密钥。',
+    missing_key:'供应商未收到密钥，请重新保存后再检查。',
+    invalid_key:'供应商报告密钥无效或未关联订阅，请核对控制台中的密钥。',
+    deactivated_key:'供应商报告密钥已停用，请检查订阅状态。',
+    cooldown:'一分钟内已发起过检查，请稍后再试。',
+    rate_limited:'供应商暂时限制请求频率。',
+    quota_exhausted:'供应商报告剩余额度为 0。',
+    access_denied:'供应商拒绝访问，请检查密钥和套餐权限。',
+    upstream_error:'供应商暂时无法完成检查。',
+    invalid_response:'供应商返回的数据格式不符合预期。',
+    unavailable:'连接失败或响应无法读取。',
+    connected:'供应商接口已连通。',
+  };
+  checkOddsButton.disabled = true;
+  status.hidden = false;
+  status.textContent = '正在检查赔率接口…';
+  try {
+    const data = await api('/odds/connection', pageApiPostOptions(configuration));
+    if (configuration !== oddsSession) return;
+    const parts = [messages[data.status] ?? '连接状态未知。'];
+    if (data.httpStatus) parts.push('HTTP ' + data.httpStatus);
+    if (data.checkedAt) parts.push('检查时间 ' + resultTime.format(data.checkedAt) + '（北京时间）');
+    if (data.remaining != null) parts.push('剩余额度 ' + data.remaining);
+    if (data.used != null) parts.push('已用额度 ' + data.used);
+    if (data.leagues) parts.push('供应商当前列出 ' + (data.leagues.join('、') || '无五大联赛'));
+    status.textContent = parts.join(' · ');
+  } catch {
+    if (configuration === oddsSession) status.textContent = '站点暂时无法完成连接检查。';
+  } finally {
+    checkOddsButton.disabled = false;
+  }
+});
+collectLiveOddsButton.addEventListener('click', async () => {
+  collectLiveOddsButton.disabled = true;
+  oddsLeague.disabled = true;
+  oddsStatus.textContent = '正在采集实时国际赔率…';
+  try {
+    const sport = oddsLeague.value;
+    const result = await api('/odds/collect' + (sport ? '?sport=' + encodeURIComponent(sport) : ''), pageApiPostOptions(oddsSession));
+    await refreshOdds();
+    if (result.status === 'empty') oddsStatus.textContent = '本次没有符合条件的赛前报价。';
+    if (result.status === 'already_attempted') oddsStatus.textContent = '五大联赛共用的本次 15 分钟采集窗口已使用。';
+  } catch (failure) {
+    await refreshOdds();
+    oddsStatus.textContent = failure.message;
+  } finally {
+    collectLiveOddsButton.disabled = false;
+    oddsLeague.disabled = false;
+  }
+});
+
+const archiveStatus = document.getElementById('archive-status');
+const archiveRefresh = document.getElementById('archive-refresh');
+const archiveFile = document.getElementById('archive-file');
+const archivePrevious = document.getElementById('archive-previous');
+const archiveNext = document.getElementById('archive-next');
+const archiveLeague = document.getElementById('archive-league');
+const archiveVersions = document.getElementById('archive-versions');
+const archiveVersion = document.getElementById('archive-version');
+const archiveActivate = document.getElementById('archive-activate');
+const archiveVersionComparison = document.getElementById('archive-version-comparison');
+let archivePage = 0;
+let archiveBusy = false;
+let archiveLatest = null;
+
+const archivePhaseLabels = {early:'早段报价', closing:'封盘报价', weekly:'本期报价'};
+const archiveMarketLabels = { '1x2':'胜平负', asian:'亚洲让球', totals:'总进球 2.5' };
+const archiveStatsLabels = {
+  xg:'预期进球 xG',shots:'射门',onTarget:'射正',corners:'角球',fouls:'犯规',yellow:'黄牌',red:'红牌',
+};
+
+function archiveTable(title, columns, rows) {
+  const wrap = document.createElement('div');
+  wrap.className = 'source-table-wrap';
+  wrap.tabIndex = 0;
+  wrap.setAttribute('role','region');
+  wrap.setAttribute('aria-label',title);
+  const table = document.createElement('table');
+  table.className = 'source-table';
+  const header = table.createTHead().insertRow();
+  for (const label of columns) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+  }
+  wrap.append(table);
+  return wrap;
+}
+
+const jingcaiDateInput = document.getElementById('jingcai-date');
+const jingcaiMarketLabels = {
+  result:'胜平负', handicap:'让球胜平负', score:'比分', goals:'总进球', halfFull:'半全场',
+};
+const jingcaiPriceLabels = { home:'主胜', draw:'平', away:'客胜' };
+const signedJingcaiLine = line => line > 0 ? '+' + line : String(line);
+
+function appendJingcaiPrices(container, plays, international = [], weekly = []) {
+  const rows = Object.entries(jingcaiMarketLabels).flatMap(([key,label]) => {
+    const play = plays?.[key];
+    if (!play) return [];
+    const title = key === 'handicap' ? label + '（主队 ' + signedJingcaiLine(play.line) + '）' : label;
+    const prices = Object.entries(play.prices ?? {}).map(([outcome,price]) =>
+      [Object.hasOwn(jingcaiPriceLabels,outcome) ? jingcaiPriceLabels[outcome] : outcome, price]);
+    return [{ title, source:play.source.name, capturedAt:play.capturedAt, prices }];
+  });
+  for (const quote of international) {
+    const { line, home, draw, away } = quote.prices;
+    const asian = quote.market === 'international_asian_handicap';
+    rows.push({
+      title:quote.label + (asian ? '（主队 ' + signedJingcaiLine(line) + '）' : ''),
+      source:[quote.source,quote.bookmaker].filter(Boolean).join(' · '),
+      capturedAt:quote.capturedAt,
+      prices:asian ? [['主队',home],['客队',away]] : [['主胜',home],['平',draw],['客胜',away]],
+    });
+  }
+  for (const quote of weekly) {
+    const labels = {
+      '1x2':['国际胜平负（周度）',['主胜','平','客胜']],
+      asian:['亚洲让球（周度，主队 ' + signedJingcaiLine(quote.line) + '）',['主队','客队']],
+      totals:['大小球 2.5（周度）',['大','小']],
+    };
+    const [title,outcomes] = labels[quote.market];
+    rows.push({ title, source:quote.source + ' · ' + quote.bookmaker, capturedAt:quote.capturedAt,
+      prices:outcomes.map((outcome,i) => [outcome,quote.prices[i]]) });
+  }
+  if (!rows.length) return false;
+
+  const heading = document.createElement('p');
+  heading.className = 'jingcai-quotes-title';
+  heading.textContent = '同场赛前报价';
+  const list = document.createElement('ul');
+  list.className = 'jingcai-quote-list';
+  list.setAttribute('role','list');
+  for (const { title, source, capturedAt, prices } of rows) {
+    const item = document.createElement('li');
+    item.className = 'jingcai-quote';
+    const info = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = title;
+    const meta = document.createElement('div');
+    meta.className = 'jingcai-quote-meta';
+    const time = document.createElement('time');
+    time.dateTime = new Date(capturedAt).toISOString();
+    time.textContent = '入库 ' + resultTime.format(capturedAt) + '（北京时间）';
+    meta.append(source,time);
+    info.append(name,meta);
+    item.append(info);
+    if (prices.length) {
+      const values = document.createElement('dl');
+      values.className = 'jingcai-quote-values';
+      for (const [label,price] of prices) addMetric(values,label,price);
+      item.append(values);
+    } else {
+      const note = document.createElement('p');
+      note.textContent = '仅让球数';
+      item.append(note);
+    }
+    list.append(item);
+  }
+  container.append(heading,list);
+  return true;
+}
+
+let jingcaiLoadVersion = 0;
+async function loadJingcaiSchedule({ refresh = false } = {}) {
+  const version = ++jingcaiLoadVersion;
+  const status = document.getElementById('jingcai-status');
+  const marketStatus = document.getElementById('jingcai-market-status');
+  const items = document.getElementById('jingcai-items');
+  const refreshButton = document.getElementById('jingcai-refresh');
+  const dateQuery = jingcaiDateInput.value ? '?date=' + encodeURIComponent(jingcaiDateInput.value) : '';
+  refreshButton.disabled = true;
+  status.textContent = '正在读取赛程与报价…';
+  marketStatus.textContent = '';
+  items.replaceChildren();
+  try {
+    const { date, source, matches, capturedAt, issue, fallback, usingSavedSchedule, saleUnverified, provider, weeklyFeed } = await api('/sources/jingcai-markets' + dateQuery,
+      { method:refresh ? 'POST' : 'GET' });
+    if (version !== jingcaiLoadVersion) return;
+    jingcaiDateInput.value = date;
+    status.textContent = date + ' · ' + matches.length + ' 场 · ' + source.name +
+      (capturedAt ? ' · 入库 ' + resultTime.format(capturedAt) : '') +
+      (fallback ? ' · 备用来源' : '') + (saleUnverified ? ' · 销售状态待核实' : '') +
+      (usingSavedSchedule ? ' · 使用已保存赛程' : '') + (issue ? ' · ' + issue : '');
+    const providerStatus = provider.configured
+      ? provider.name + (provider.issue ? ' · ' + provider.issue : provider.state === 'ready' ? ' · 已入库' : ' · 待采集')
+      : '百查数据未配置授权 · 可查看已入库报价或导入文件';
+    const weeklyMatchesCount = matches.filter(sale => sale.weekly?.length).length;
+    const weeklyStatus = weeklyFeed ? 'Football-Data 周度报价 · 同场匹配 ' + weeklyMatchesCount + ' 场' +
+      (weeklyFeed.url?.startsWith('https://www.football-data.co.uk/') ? ' · 备用入口' : '') +
+      (weeklyFeed.capturedAt ? ' · 入库 ' + resultTime.format(weeklyFeed.capturedAt) : '') +
+      (weeklyFeed.issue ? ' · ' + weeklyFeed.issue : '') : '';
+    marketStatus.textContent = [providerStatus,weeklyStatus].filter(Boolean).join('。');
+    for (const sale of matches) {
+      const card = document.createElement('details');
+      card.className = 'result-card jingcai-match';
+      const title = document.createElement('summary');
+      const meta = document.createElement('span');
+      meta.className = 'jingcai-match-meta';
+      meta.textContent = sale.number + ' · ' + sale.league + ' · ' + resultTime.format(new Date(sale.kickoff));
+      const teams = document.createElement('span');
+      teams.className = 'jingcai-match-teams';
+      teams.textContent = sale.home + ' 对 ' + sale.away;
+      title.append(meta,teams);
+      const body = document.createElement('div');
+      body.className = 'jingcai-details-body';
+      if (!appendJingcaiPrices(body,sale.plays,sale.international,sale.weekly)) {
+        const empty = document.createElement('p');
+        empty.textContent = '暂无同场赛前报价。';
+        body.append(empty);
+      }
+      card.append(title,body);
+      items.append(card);
+    }
+  } catch (failure) {
+    if (version === jingcaiLoadVersion) status.textContent = failure.message;
+  } finally {
+    if (version === jingcaiLoadVersion) refreshButton.disabled = false;
+  }
+}
+
+jingcaiDateInput.addEventListener('change', () => loadJingcaiSchedule());
+document.getElementById('jingcai-refresh').addEventListener('click', () => loadJingcaiSchedule({ refresh:true }));
+document.getElementById('jingcai-template').addEventListener('click', () => {
+  const date = jingcaiDateInput.value;
+  if (!date) return;
+  const weekday = '日一二三四五六'[new Date(date + 'T00:00:00Z').getUTCDay()];
+  const match = { number:'周' + weekday + '001', home:'填写主队', away:'填写客队', league:'填写联赛',
+    kickoff:date+'T21:00:00+08:00', closed:false };
+  const compared = document.getElementById('jingcai-file-import').elements.format.value === 'compared';
+  const sample = compared ? {
+    date, sources:[{ name:'第一个来源',url:'https://first.example/fixtures' },
+      { name:'第二个来源',url:'https://second.example/fixtures' }], matches:[match],
+  } : {
+    date, source:'填写来源名称', includeSchedule:false,
+    matches:[{ ...match, plays:{
+        result:{ home:2.1, draw:3.2, away:3.5 },
+        handicap:{ line:-1, prices:{ home:3.1, draw:3.3, away:1.9 } },
+        score:{ '1:0':6.5 }, goals:{ '2':3.5 }, halfFull:{ '平/胜':5.5 },
+      } }],
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(sample,null,2)],{ type:'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = compared ? 'jingcai-compared-schedule-template.json' : 'jingcai-market-template.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+
+document.getElementById('jingcai-file-import').addEventListener('submit',async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = document.getElementById('jingcai-import-status');
+  const submit = form.querySelector('button[type=submit]');
+  const { file, format } = form.elements;
+  const selectedFormat = format.value;
+  const date = jingcaiDateInput.value;
+  if (!date || !file.files[0]) return;
+  submit.disabled = true;
+  status.textContent = '正在导入…';
+  try {
+    const path = ['sporttery','compared'].includes(selectedFormat)
+      ? '/sources/jingcai-schedule/import?format=' + selectedFormat + '&date='
+      : '/sources/jingcai-' + selectedFormat + '/import?date=';
+    const loaded = await api(path + encodeURIComponent(date),{
+      method:'POST', headers:{ 'Content-Type':'application/json' }, body:file.files[0],
+    });
+    const counts = selectedFormat === 'handicap' ? ''
+      : loaded.source.name + ' · 赛程 ' + loaded.scheduleMatches + ' 场 · ';
+    const markets = selectedFormat === 'markets' ? '报价 ' + loaded.marketMatches + ' 场'
+      : selectedFormat === 'compared' ? (loaded.active ? '备用赛程已可用 · 销售状态待核实' : '已留作备用')
+        : '让球数 ' + loaded.lines + ' 场';
+    status.textContent = loaded.date + ' · ' + counts + markets;
+    file.value = '';
+    if (jingcaiDateInput.value === date) await loadJingcaiSchedule();
+  } catch (failure) {
+    status.textContent = failure.message;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+function appendQuoteTables(card, odds) {
+  for (const [market,label] of Object.entries(archiveMarketLabels)) {
+    const rows = odds.filter(quote => quote.market === market);
+    if (!rows.length) continue;
+    const title = document.createElement('h3');
+    title.textContent = '国际' + label;
+    const values = rows.map(quote => [quote.bookmaker, archivePhaseLabels[quote.phase],
+      ...(market === 'asian' ? [quote.line] : []), ...quote.prices.map(price => price.toFixed(2))]);
+    const columns = {
+      '1x2':['来源','时段','主胜','平','客胜'],
+      asian:['来源','时段','主队让球','主队报价','客队报价'],
+      totals:['来源','时段','大 2.5','小 2.5'],
+    };
+    card.append(title,archiveTable(title.textContent,columns[market],values));
+  }
+  if (!odds.length) {
+    const note = document.createElement('p');
+    note.textContent = '该场报价缺失。';
+    card.append(note);
+  }
+}
+
+function renderArchiveMatch(match) {
+  const card = document.createElement('details');
+  const heading = document.createElement('summary');
+  heading.textContent = match.date + ' · ' + match.home + ' ' + match.score.join('–') + ' ' + match.away;
+  card.append(heading);
+  const form = document.createElement('h3');
+  form.textContent = '重建赛前近五场';
+  const cutoff = document.createElement('p');
+  cutoff.className = 'result-meta';
+  cutoff.textContent = '只使用 ' + match.prematchForm.before + ' 之前同赛季联赛档案中的赛果。';
+  card.append(form,cutoff);
+  for (const side of ['home','away']) {
+    const games = match.prematchForm[side];
+    const caption = document.createElement('h4');
+    caption.textContent = (side === 'home' ? '主队 ' : '客队 ') + match[side] + ' · ' + games.length + ' 场';
+    card.append(caption,recentFormTable(caption.textContent,games));
+  }
+  appendQuoteTables(card,match.odds);
+  const title = document.createElement('h3');
+  title.textContent = '比赛技术统计';
+  const stats = Object.entries(match.stats).map(([key,values]) =>
+    [archiveStatsLabels[key], ...values.map(value => value ?? '缺失')]);
+  card.append(title,archiveTable(title.textContent,['项目','主队','客队'],stats));
+  return card;
+}
+
+function updateArchiveVersionSelection() {
+  const selected = archiveLatest?.versions.find(version => version.id === Number(archiveVersion.value));
+  archiveActivate.disabled = archiveBusy || !selected || selected.id === archiveLatest.archiveId;
+  if (!selected || selected.id === archiveLatest.archiveId) {
+    archiveVersionComparison.textContent = '';
+    return;
+  }
+  archiveVersionComparison.textContent = '当前 #' + archiveLatest.archiveId + ' · ' + archiveLatest.total +
+    ' 场，截至 ' + archiveLatest.resultThrough + '。选中 #' + selected.id + ' · ' + selected.total +
+    ' 场，截至 ' + selected.resultThrough + '。启用后，档案、战绩和市场基准将采用选中版本。';
+}
+
+function renderArchive(data) {
+  archiveLatest = data;
+  archivePage = data.page;
+  const season = data.season + '/' + (data.season + 1);
+  const source = data.method === 'file-import' ? 'CSV 导入' : '来源下载';
+  const info = data.importedAt === null ? season + ' 暂无历史档案。'
+    : season + ' · 当前档案 #' + data.archiveId + ' · ' + data.total + ' 场（赛果截至 ' + data.resultThrough + '） · ' +
+      source + ' · ' + resultTime.format(data.importedAt) + '（北京时间）';
+  const refresh = data.refresh;
+  const retry = refresh.nextAttemptAt && !refresh.allowed
+    ? ' · 下次可向来源更新 ' + resultTime.format(refresh.nextAttemptAt) : '';
+  const retained = data.submittedArchiveId && data.submittedArchiveId !== data.archiveId
+    ? ' · 已入库 #' + data.submittedArchiveId + '，继续采用当前档案。' : '';
+  archiveStatus.textContent = info + retained + (refresh.issue ? ' · ' + refresh.issue : '') + retry;
+  archiveVersions.hidden = !data.versions.length;
+  if (retained) archiveVersions.open = true;
+  archiveVersion.replaceChildren(...data.versions.map(version => new Option(
+    '#' + version.id + ' · ' + version.total + ' 场 · 截至 ' + version.resultThrough +
+    (version.id === data.archiveId ? ' · 当前' : ''),version.id)));
+  archiveVersion.value = String(data.submittedArchiveId ?? data.archiveId);
+  updateArchiveVersionSelection();
+  const league = archiveLeague.selectedOptions[0].textContent;
+  document.getElementById('archive-source-link').href = data.sourcePage;
+  document.getElementById('archive-source-summary').textContent = data.coverage.length
+    ? data.coverage.map(item => item.label + ' ' + item.total + ' 场').join(' · ') : '等待导入';
+  document.getElementById('archive-matches').replaceChildren(...data.matches.map(renderArchiveMatch));
+  const pages = Math.ceil(data.total / data.pageSize);
+  document.getElementById('archive-pages').hidden = pages <= 1;
+  document.getElementById('archive-page').textContent = league + ' · 第 ' + (data.page + 1) + ' / ' + pages + ' 页';
+  archivePrevious.disabled = data.page === 0;
+  archiveNext.disabled = data.page + 1 >= pages;
+}
+
+async function loadArchive(page = archivePage, action = 'read', file = null) {
+  if (archiveBusy) return;
+  archiveBusy = true;
+  archiveRefresh.disabled = archiveFile.disabled = archivePrevious.disabled = archiveNext.disabled = true;
+  archiveLeague.disabled = archiveVersion.disabled = archiveActivate.disabled = true;
+  archiveStatus.textContent = action === 'read' ? '正在读取档案…' : '正在校验并保存档案…';
+  try {
+    const path = '/odds/archive';
+    const query = '?league=' + archiveLeague.value;
+    if (action === 'import') renderArchive(await api(path + '/import' + query, {
+      method:'POST',headers:{'Content-Type':'text/csv'},body:file,timeoutMs:15_000,
+    }));
+    else if (action === 'refresh') renderArchive(await api(path + query, {method:'POST',timeoutMs:15_000}));
+    else if (action === 'activate') renderArchive(await api(path + '/activate' + query, {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ archiveId:Number(archiveVersion.value),currentArchiveId:archiveLatest.archiveId }),
+    }));
+    else renderArchive(await api(path + query + '&page=' + page));
+  } catch (failure) {
+    archiveStatus.textContent = '档案操作未完成 · ' + failure.message;
+  } finally {
+    archiveBusy = false;
+    archiveFile.disabled = archiveLeague.disabled = archiveVersion.disabled = false;
+    updateArchiveVersionSelection();
+    archiveRefresh.disabled = archiveLatest?.refresh.allowed === false;
+    archivePrevious.disabled = archivePage === 0;
+    archiveNext.disabled = !archiveLatest || (archivePage + 1) * archiveLatest.pageSize >= archiveLatest.total;
+  }
+}
+
+archiveRefresh.addEventListener('click', () => loadArchive(0,'refresh'));
+archiveVersion.addEventListener('change', updateArchiveVersionSelection);
+archiveActivate.addEventListener('click', () => loadArchive(0,'activate'));
+archivePrevious.addEventListener('click', () => loadArchive(archivePage - 1));
+archiveNext.addEventListener('click', () => loadArchive(archivePage + 1));
+archiveLeague.addEventListener('change', () => {
+  archiveLatest = null;
+  archiveVersions.hidden = true;
+  archiveVersions.open = false;
+  archivePage = 0;
+  document.getElementById('archive-matches').replaceChildren();
+  document.getElementById('archive-pages').hidden = true;
+  void loadArchive();
+});
+archiveFile.addEventListener('change', () => {
+  const file = archiveFile.files[0];
+  if (file) void loadArchive(0,'import',file);
+  archiveFile.value = '';
+});
+
+const calendarLeague = document.getElementById('calendar-league');
+const calendarLeagueControl = document.getElementById('calendar-league-control');
+let calendarView = 'upcoming';
+const calendarRefresh = document.getElementById('calendar-refresh');
+const calendarStatus = document.getElementById('calendar-status');
+const calendarMatches = document.getElementById('calendar-matches');
+const calendarSourceLink = document.getElementById('calendar-source-link');
+const calendarSourceNote = document.getElementById('calendar-source-note');
+const calendarSourceLicense = document.getElementById('calendar-source-license');
+const teamForm = document.getElementById('team-form');
+const formTeam = document.getElementById('form-team');
+const formRecent = document.getElementById('form-recent');
+const formStandings = document.getElementById('form-standings');
+const weeklyPanel = document.getElementById('weekly-odds');
+const weeklyLeague = document.getElementById('weekly-league');
+const weeklyFile = document.getElementById('weekly-file');
+const weeklyMatches = document.getElementById('weekly-matches');
+let calendarBusy = false;
+let calendarReload = false;
+let formTeams = [];
+let weeklyData = null;
+
+function renderWeeklyMatches() {
+  const selected = weeklyLeague.value;
+  const leagues = new Map(weeklyData.leagues.map(item => [item.code,item.label]));
+  const matches = weeklyData.matches.filter(match => !selected || match.league === selected);
+  if (!matches.length) {
+    weeklyMatches.textContent = '暂无可查看的周度报价。';
+    return;
+  }
+  weeklyMatches.replaceChildren(...matches.map(match => {
+    const card = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = match.date + (match.time ? ' ' + match.time : '') + ' · ' +
+      leagues.get(match.league) + ' · ' + match.home + ' 对 ' + match.away;
+    card.append(summary);
+    appendQuoteTables(card,match.odds);
+    return card;
+  }));
+}
+
+async function displayWeeklyOdds(method, file) {
+  const path = '/odds/weekly';
+  const data = await (file ? api(path + '/import',{
+    method:'POST', headers:{'Content-Type':'text/csv'}, body:file,
+  }) : api(path,{method}));
+  if (calendarView !== 'weekly') return;
+  weeklyData = data;
+  calendarSourceLink.href = data.url;
+  const selected = weeklyLeague.value;
+  weeklyLeague.replaceChildren(new Option('全部联赛',''),
+    ...data.leagues.map(league => new Option(league.label,league.code)));
+  if (data.leagues.some(league => league.code === selected)) weeklyLeague.value = selected;
+  weeklyLeague.value = preferredLeague(weeklyLeague);
+  weeklyLeague.disabled = !data.leagues.length;
+  const source = data.method === 'file-import' ? 'CSV 导入' : '来源下载';
+  const info = data.capturedAt ? '本期 ' + data.matches.length + ' 场 · ' + data.from +
+    ' 至 ' + data.through + ' · ' + source + ' ' + resultTime.format(data.capturedAt) + '（北京时间）'
+    : '尚未入库周度报价。';
+  const majorLeagues = new Set(Array.from(archiveLeague.options,option => option.value));
+  const coverage = data.matches.length && !data.leagues.some(league => majorLeagues.has(league.code))
+    ? ' · 本期未刊载五大联赛报价' : '';
+  const refresh = data.refresh;
+  const retry = refresh.nextAttemptAt && !refresh.allowed
+    ? ' · 下次可向来源更新 ' + resultTime.format(refresh.nextAttemptAt) + '（北京时间）' : '';
+  calendarStatus.textContent = info + coverage + (refresh.issue ? ' · ' + refresh.issue : '') + retry;
+  calendarRefresh.disabled = !refresh.allowed;
+  renderWeeklyMatches();
+}
+
+function recentFormTable(title, games) {
+  if (!games.length) {
+    const note = document.createElement('p');
+    note.textContent = '此范围内暂无已收录赛果。';
+    return note;
+  }
+  const resultLabels = { W:'胜', D:'平', L:'负' };
+  const rows = games.map(match => [
+    match.date, match.venue === 'home' ? '主场' : '客场', match.opponent,
+    match.goalsFor + ':' + match.goalsAgainst, resultLabels[match.result],
+  ]);
+  return archiveTable(title,['日期','主客场','对手','本队:对手','结果'],rows);
+}
+
+function renderRecentForm() {
+  const team = formTeams.find(item => item.name === formTeam.value);
+  const games = team?.recent ?? [];
+  formRecent.replaceChildren(recentFormTable((team?.name ?? '') + ' · 最近 ' + games.length + ' 场已收录比赛',games));
+}
+
+async function displayTeamForm(league) {
+  const data = await api('/sources/team-form?league=' + league);
+  if (calendarView !== 'form' || calendarLeague.value !== league) return;
+  teamForm.hidden = !data.coverage;
+  if (!data.coverage) {
+    calendarStatus.textContent = '此联赛暂无可用于计算球队战绩的赛果。';
+    return;
+  }
+  const { source, url, capturedAt, resultThrough, matches, archiveId } = data.coverage;
+  calendarStatus.textContent = data.season + '/' + (data.season + 1) + ' · 使用 ' + matches +
+    ' 场赛果（截至 ' + resultThrough + '） · 入库 ' + resultTime.format(capturedAt) + '（北京时间）' + (archiveId ? ' · 档案 #' + archiveId : '');
+  calendarSourceLink.href = url;
+  calendarSourceLink.textContent = '查看原始赛果档案';
+  calendarSourceLicense.textContent = '· ' + source + (source === 'OpenFootball' ? ' · CC0 1.0' : '');
+  calendarSourceNote.hidden = false;
+  formTeams = data.teams;
+  const previous = formTeam.value;
+  formTeam.replaceChildren(...formTeams.map(team => new Option(team.name,team.name)));
+  if (formTeams.some(team => team.name === previous)) formTeam.value = previous;
+  renderRecentForm();
+  const rows = formTeams.map(team => [
+    team.name,team.played,team.won,team.drawn,team.lost,team.goalsFor,team.goalsAgainst,team.goalDifference,team.points,
+  ]);
+  formStandings.replaceChildren(archiveTable('积分参考（按收录赛果）',
+    ['球队','场次','胜','平','负','进球','失球','净胜','积分'],rows));
+}
+
+async function loadCalendar(method = 'GET', file = null) {
+  if (calendarBusy) {
+    calendarReload = true;
+    return;
+  }
+  calendarBusy = true;
+  const view = calendarView;
+  const weekly = view === 'weekly';
+  weeklyPanel.hidden = !weekly;
+  calendarLeagueControl.hidden = weekly;
+  calendarRefresh.hidden = view === 'form';
+  calendarRefresh.textContent = weekly ? '更新本期报价' : '更新所选联赛';
+  calendarSourceNote.hidden = true;
+  teamForm.hidden = true;
+  calendarLeague.disabled = calendarRefresh.disabled = true;
+  weeklyFile.disabled = true;
+  if (method === 'GET' || view === 'form' || weekly) calendarMatches.replaceChildren();
+  calendarStatus.textContent = weekly ? '正在读取周度报价…' : view === 'form' ? '正在读取球队战绩…' :
+    method === 'POST' ? '正在更新赛程…' : '正在读取赛程…';
+  try {
+    if (weekly) {
+      calendarSourceLink.href = 'https://football-data.co.uk/fixtures.csv';
+      calendarSourceLink.textContent = '下载来源 CSV';
+      calendarSourceLicense.textContent = '· Football-Data.co.uk';
+      calendarSourceNote.hidden = false;
+      await displayWeeklyOdds(method,file);
+      return;
+    }
+    if (view === 'form') {
+      await displayTeamForm(calendarLeague.value);
+      return;
+    }
+    const league = calendarLeague.value;
+    const path = '/sources/openfootball?league=' + league + '&view=' + view;
+    const [data, engine] = await Promise.all([
+      api(path, { method }),
+      view === 'upcoming' ? api('/engine').catch(() => null) : null,
+    ]);
+    if (view !== calendarView || league !== calendarLeague.value) return;
+    const provider = data.source?.name ?? 'OpenFootball';
+    const source = data.method === 'file-import' ? provider + ' JSON 导入' : provider;
+    const info = data.capturedAt
+      ? '赛程 ' + data.total + ' 场 · 已收录赛果 ' + data.completed + ' 场' +
+        (data.resultThrough ? '（截至 ' + data.resultThrough + '）' : '') +
+        ' · ' + source + ' ' + resultTime.format(data.capturedAt) + '（北京时间）'
+      : '尚无此联赛的赛程快照。';
+    const next = data.nextAttemptAt && !data.canRefresh
+      ? ' · 下次可更新 ' + resultTime.format(data.nextAttemptAt) + '（北京时间）' : '';
+    calendarStatus.textContent = info + (data.issue ? ' · ' + data.issue : '') + next;
+    calendarSourceLink.href = data.url;
+    calendarSourceLink.textContent = '查看原始赛程';
+    calendarSourceLicense.textContent = '· ' + provider + (data.source?.via ? ' · ' + data.source.via : '') +
+      (provider === 'OpenFootball' ? ' · CC0 1.0' : '');
+    calendarSourceNote.hidden = false;
+    calendarRefresh.disabled = !data.canRefresh;
+    const title = view === 'results' ? '已收录赛果' : '近期赛程';
+    if (!data.matches.length) {
+      calendarMatches.textContent = view === 'results' ? '暂无已收录赛果。' : '暂无后续赛程。';
+    } else {
+      const rows = data.matches.map(match => [
+        match.date, match.round.replace(/^Matchday (\d+)$/, '第 $1 轮'),
+        match.home, match.away, match.score?.join(':') ?? '待赛',
+      ]);
+      const columns = ['比赛日期','轮次','主队','客队','比分'];
+      if (view === 'upcoming') columns.push('赛前资料');
+      const table = archiveTable(title + '（显示 ' + rows.length + ' / ' + data.shown + ' 场）',columns,rows);
+      table.classList.add('fixture-list');
+      if (view === 'upcoming') {
+        const bodyRows = table.querySelector('tbody').rows;
+        data.matches.forEach((match, index) => {
+          const details = document.createElement('details');
+          const summary = document.createElement('summary');
+          summary.textContent = '查看赛前资料';
+          const facts = match.inputPreview;
+          const note = document.createElement('p');
+          note.textContent = (facts.results?.source ?? facts.sourceName ?? provider) +
+            ' · 仅统计 ' + match.date + ' 之前、本赛季本联赛已收录的赛果。';
+          details.append(summary,note,renderFixtureCoverage(match.coverage, '快照入库已过'));
+          for (const side of ['home','away']) {
+            const games = match.prematchForm[side];
+            const heading = document.createElement('h4');
+            heading.textContent = match[side] + ' · 近 ' + games.length + ' 场';
+            details.append(heading,recentFormTable(heading.textContent,games));
+          }
+          const preview = document.createElement('details');
+          const label = document.createElement('summary');
+          label.textContent = '查看模型输入预览';
+          const description = document.createElement('p');
+          description.textContent = '联赛间隔按已收录赛果与赛程的日期计算，期间可能有杯赛和国家队比赛。';
+          preview.append(label,description);
+          for (const team of [facts.home,facts.away]) {
+            const line = document.createElement('p');
+            const days = team.daysSinceLastRecordedLeagueMatch;
+            line.textContent = team.name + ' · 已收录 ' + team.recent.length + ' 场 · 距上一场已收录联赛：' +
+              (days === null ? '未知' : days + ' 天');
+            preview.append(line);
+          }
+          const raw = document.createElement('pre');
+          raw.className = 'input-preview';
+          raw.textContent = JSON.stringify(facts,null,2);
+          preview.append(raw);
+          details.append(renderFixtureSupplement(facts), preview,
+            fixtureTrialControl(match, league, data.capturedAt, engine?.fixtureProvider));
+          bodyRows[index].insertCell().append(details);
+        });
+      }
+      calendarMatches.replaceChildren(table);
+    }
+  } catch (failure) {
+    if (view === calendarView) calendarStatus.textContent = '数据操作未完成 · ' + failure.message;
+    calendarRefresh.disabled = weekly && weeklyData?.refresh.allowed === false;
+  } finally {
+    calendarBusy = false;
+    calendarLeague.disabled = weeklyFile.disabled = false;
+    if (calendarReload) {
+      calendarReload = false;
+      void loadCalendar();
+    }
+  }
+}
+
+function renderFixtureCoverage(coverage, ageLabel) {
+  const block = document.createElement('div');
+  block.className = 'result-meta';
+  const counts = document.createElement('p');
+  counts.textContent = '近况覆盖 · 主队 ' + coverage.homeMatches + ' / 5 场 · 客队 ' + coverage.awayMatches + ' / 5 场';
+  const age = document.createElement('p');
+  const minutes = Math.floor(coverage.snapshotAgeMs / 60_000);
+  const hours = Math.floor(minutes / 60);
+  const elapsed = hours ? hours + ' 小时 ' + (minutes % 60) + ' 分钟'
+    : minutes ? minutes + ' 分钟' : '不到 1 分钟';
+  age.textContent = ageLabel + ' ' + elapsed + (coverage.refreshWindowElapsed ? ' · 来源可能已有更新' : '');
+  block.append(counts, age);
+  if (coverage.unavailable.length) {
+    const missing = document.createElement('p');
+    missing.textContent = '本次资料未覆盖 · ' + coverage.unavailable.join('、');
+    block.append(missing);
+  }
+  return block;
+}
+
+function renderFixtureSupplement(facts) {
+  const block = document.createDocumentFragment();
+  if (facts.reschedule) {
+    const note = document.createElement('p');
+    note.className = 'result-meta';
+    note.textContent = '原赛程日期 ' + facts.reschedule.originalDate + ' · 改期开球 ' +
+      resultTime.format(new Date(facts.reschedule.kickoff)) + '（北京时间） · ';
+    const source = document.createElement('a');
+    source.href = facts.reschedule.source.url;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.textContent = facts.reschedule.source.name;
+    note.append(source);
+    block.append(note);
+  }
+  if (facts.strength || facts.standings) {
+    const { strength, standings } = facts;
+    const heading = document.createElement('h4');
+    heading.textContent = '赛季积分与参考排名';
+    const cutoff = document.createElement('p');
+    cutoff.className = 'result-meta';
+    cutoff.textContent = '赛果截至 ' + (standings?.resultThrough ?? strength?.resultThrough ?? '—') + ' · ';
+    const source = document.createElement('a');
+    source.href = facts.results?.url ?? facts.source;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.textContent = facts.results?.source ?? facts.sourceName ?? 'OpenFootball';
+    cutoff.append(source);
+    if (standings) cutoff.append(' · 按已收录赛果排名，覆盖 ' + standings.rankedTeams + '/' + standings.teamsInSource + ' 支球队');
+    const rows = ['home', 'away'].map(side => {
+      const stats = strength?.[side];
+      const ranking = standings?.[side];
+      return [facts[side].name, ranking?.rank ?? '—', ranking?.points ?? stats?.points ?? '—',
+        ranking?.played ?? stats?.played ?? '—', stats?.pointsPerGame?.toFixed(2) ?? '—', stats?.goalDifference ?? '—'];
+    });
+    block.append(heading, cutoff, archiveTable('赛季积分与参考排名',
+      ['球队', '参考名次', '积分', '已收录场次', '场均积分', '净胜球'], rows));
+  }
+  if (!facts.reports?.entries.length) return block;
+  const heading = document.createElement('h4');
+  heading.textContent = '伤停、首发与新闻';
+  const captured = document.createElement('p');
+  captured.className = 'result-meta';
+  captured.textContent = '资料入库 ' + resultTime.format(new Date(facts.reports.capturedAt)) + '（北京时间）';
+  const labels = { injury: '伤停', lineup: '预计首发', news: '新闻' };
+  const lineupLabels = { confirmed: '确认首发', projected: '预计首发', reported: '首发名单（来源未标确认）' };
+  const sourceLabels = { club: '俱乐部', league: '联赛', media: '媒体' };
+  const list = document.createElement('ul');
+  for (const entry of facts.reports.entries) {
+    const item = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = (entry.kind === 'lineup' ? lineupLabels[entry.status] ?? labels.lineup : labels[entry.kind]) +
+      ' · ' + (entry.side === 'match' ? '本场比赛' : facts[entry.side].name);
+    const summary = document.createElement('p');
+    summary.textContent = entry.summary;
+    const source = document.createElement('a');
+    source.href = entry.source.url;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    const published = entry.source.publishedAt ? resultTime.format(new Date(entry.source.publishedAt)) : entry.source.publishedOn;
+    source.textContent = sourceLabels[entry.source.kind] + ' · ' + entry.source.name +
+      (published ? ' · 发布 ' + published : ' · 发布时间未提供') +
+      (entry.source.observedAt ? ' · 核对 ' + resultTime.format(new Date(entry.source.observedAt)) : '');
+    item.append(title, summary, source);
+    list.append(item);
+  }
+  block.append(heading, captured, list);
+  return block;
+}
+
+function fixtureTrialControl(match, league, capturedAt, fixtureProvider) {
+  const group = document.createElement('div');
+  const mockButton = document.createElement('button');
+  const modelButton = document.createElement('button');
+  const status = document.createElement('p');
+  const assessment = document.createElement('div');
+  status.setAttribute('role', 'status');
+  mockButton.type = modelButton.type = 'button';
+  mockButton.textContent = '用模拟模型试跑';
+  modelButton.textContent = '用已选模型试跑';
+
+  const updateButtons = (running) => {
+    mockButton.disabled = running || !match.canTrial;
+    modelButton.disabled = running || !match.canTrial || !(activeBrowserModel(fixtureProvider) || selectedHostedModel(fixtureProvider));
+  };
+  updateButtons(false);
+  if (!match.canTrial) {
+    status.textContent = '来源仅有比赛日期，试跑开放给日期晚于今天的比赛。';
+  } else if (!(activeBrowserModel(fixtureProvider) || selectedHostedModel(fixtureProvider))) {
+    status.textContent = '在大模型配置选择模型后，可试跑真实模型。';
+  }
+
+  async function runTrial(isDemo) {
+    const session = isDemo ? null : activeBrowserModel(fixtureProvider);
+    const provider = isDemo ? 'mock' : session?.provider ?? fixtureProvider?.id;
+    if (!isDemo && !(session || selectedHostedModel(fixtureProvider))) {
+      updateButtons(false);
+      status.textContent = '请先在大模型配置选择模型。';
+      return;
+    }
+    updateButtons(true);
+    assessment.replaceChildren();
+    status.textContent = isDemo ? '正在运行模拟模型…' : '正在请求 ' + modelServiceNames[provider] + '…';
+    const query = new URLSearchParams({ league, date: match.date, home: match.home, away: match.away, capturedAt, provider });
+    if (!session && provider === 'siliconflow' && hostedModelChoiceId) query.set('hostedModel', hostedModelChoiceId);
+    const reportsId = match.inputPreview.reports?.id;
+    if (reportsId) query.set('reportsId', reportsId);
+    const resultsId = match.inputPreview.results?.id;
+    if (resultsId) query.set('resultsId', resultsId);
+    try {
+      const configuration = session ? { key: session.key, model: session.model } : null;
+      const result = await api('/sources/openfootball/trial?' + query, pageApiPostOptions(configuration));
+      const label = result.demo ? '模拟比分' : (modelServiceNames[result.provider.id] ?? result.provider.id) + ' 参考比分';
+      status.textContent = label + ' ' + result.referenceScore.join('–') + ' · ' + result.provider.model +
+        ' · 引用 ' + result.evidenceIds.join('、') +
+        (result.demo ? '' : ' · 依据 ' + result.explanation) + ' · ' + result.risk + ' · 已留档';
+      if (result.dataAssessment) assessment.append(renderPredictionDataAssessment(result.dataAssessment));
+      if (location.hash === '#trials') void refreshFixtureTrials();
+    } catch (failure) {
+      status.textContent = '试跑未完成 · ' + failure.message;
+      if (failure.dataAssessment) assessment.append(renderPredictionDataAssessment(failure.dataAssessment));
+    } finally {
+      updateButtons(false);
+    }
+  }
+  mockButton.addEventListener('click', () => runTrial(true));
+  modelButton.addEventListener('click', () => runTrial(false));
+  group.append(mockButton, modelButton, status, assessment);
+  return group;
+}
+
+calendarLeague.addEventListener('change', () => loadCalendar());
+calendarRefresh.addEventListener('click', () => loadCalendar('POST'));
+formTeam.addEventListener('change', renderRecentForm);
+weeklyLeague.addEventListener('change', renderWeeklyMatches);
+weeklyFile.addEventListener('change', () => {
+  const file = weeklyFile.files[0];
+  if (file) void loadCalendar('POST',file);
+  weeklyFile.value = '';
+});
+
+function updateSelection() {
+  const ready = Boolean(activeBrowserModel() || selectedHostedModel());
+  const busy = runningTask !== null || loadingFixtures;
+  const rows = [...matchList.children];
+  const available = rows.filter(row => row.dataset.open === 'true' && Number(row.dataset.kickoff) > Date.now());
+  const selected = available.filter(row => row.querySelector('input').checked).length;
+  summary.textContent = `受注赛程 ${rows.length} 场 · 待赛 ${available.length} 场 · 已选 ${selected} 场`;
+  predictSelected.disabled = busy || !ready || selected === 0;
+  predictAll.disabled = busy || !ready || available.length === 0;
+  for (const control of document.querySelectorAll('#prediction-panel .date-controls input, #prediction-panel .date-controls button')) {
+    control.disabled = runningTask !== null;
+  }
+  const availableRows = new Set(available);
+  for (const row of rows) {
+    const checkbox = row.querySelector('input');
+    checkbox.closest('.match-row').classList.toggle('selected', checkbox.checked);
+    checkbox.disabled = busy || !availableRows.has(row);
+    row.querySelector('.single-predict').disabled = busy || !ready || !availableRows.has(row);
+  }
+}
+
+async function showMatches(query = '') {
+  const requestNumber = ++fixtureRequest;
+  loadingFixtures = true;
+  matchList.hidden = true;
+  empty.hidden = false;
+  empty.textContent = '正在拉取受注赛程…';
+  updateSelection();
+  try {
+    const schedule = await api('/matches?mode=jingcai' + (query ? '&' + query.slice(1) : ''));
+    if (requestNumber !== fixtureRequest) return;
+    const { date, matches, source, capturedAt, issue, method, fallback, usingSavedSchedule, saleUnverified } = schedule;
+    predictionSchedule = schedule;
+    dateInput.value = date;
+    const link = predictionSource.querySelector('a');
+    if (source.url) link.href = source.url;
+    else link.removeAttribute('href');
+    link.textContent = source.name + ' · ' + date;
+    predictionSource.querySelector('span').textContent = (capturedAt ? ' · 快照 ' + resultTime.format(capturedAt) : '') +
+      (method === 'verified-import' || method === 'snapshot' ? ' · 已核对赛程' : '') +
+      (fallback ? ' · 备用来源' : '') + (saleUnverified ? ' · 销售状态待核实' : '') +
+      (usingSavedSchedule ? ' · 使用已保存赛程' : '') + (issue ? ' · ' + issue : '');
+    predictionSource.hidden = false;
+    const fixtureKey = JSON.stringify([date,saleUnverified,matches.map(match =>
+      [match.id,match.kickoff,match.home,match.away,match.league,match.open,match.analysisSupported])]);
+    const noMatches = issue ? '当前日期的受注赛程暂不可用，请稍后再拉取。' : '该受注日暂无场次。';
+    if (fixtureKey === displayedFixtureKey) {
+      matchList.hidden = matchList.children.length === 0;
+      empty.hidden = !matchList.hidden;
+      empty.textContent = noMatches;
+      return;
+    }
+    if (!runningTask && (displayedFixtureKey !== undefined || !savedPrediction)) {
+      taskPanel.hidden = true;
+      clearResults();
+    }
+    displayedFixtureKey = fixtureKey;
+    const rows = matches.map(match => {
+      const row = rowTemplate.content.cloneNode(true);
+      const listItem = row.querySelector('li');
+      listItem.dataset.matchId = match.id;
+      listItem.dataset.open = String(match.open);
+      listItem.dataset.kickoff = Date.parse(match.kickoff);
+      row.querySelector('.match-number').textContent = match.number;
+      row.querySelector('.match-league').textContent = match.league +
+        (match.analysisSupported === false ? ' · 联赛资料未接入'
+          : match.open ? (match.saleUnverified ? ' · 销售待核' : '') : ' · 已截止');
+      row.querySelector('.match-teams').textContent = `${match.home}（主） 对 ${match.away}（客）`;
+      const kickoff = row.querySelector('time');
+      kickoff.dateTime = match.kickoff;
+      kickoff.textContent = resultTime.format(new Date(match.kickoff));
+      const predict = row.querySelector('.single-predict');
+      predict.setAttribute('aria-label', `单场预测 ${match.number} ${match.home} 对 ${match.away}`);
+      predict.addEventListener('click', () => startTask([listItem]));
+      return row;
+    });
+    matchList.replaceChildren(...rows);
+    matchList.hidden = rows.length === 0;
+    empty.hidden = rows.length > 0;
+    empty.textContent = noMatches;
+  } catch {
+    if (requestNumber === fixtureRequest) {
+      displayedFixtureKey = undefined;
+      predictionSchedule = undefined;
+      predictionSource.hidden = true;
+      matchList.replaceChildren();
+      if (!savedPrediction) {
+        taskPanel.hidden = true;
+        clearResults();
+      }
+      empty.textContent = '赛程读取失败，请重新拉取比赛。';
+    }
+  } finally {
+    if (requestNumber === fixtureRequest) {
+      loadingFixtures = false;
+      updateSelection();
+    }
+  }
+}
+
+function clearResults() {
+  results.hidden = true;
+  resultList.replaceChildren();
+}
+
+function renderResultCard({number, teams, sample}, generatedAt) {
+  const card = resultTemplate.content.cloneNode(true);
+  card.querySelector('h3').textContent = `${number} · ${teams}`;
+  card.querySelectorAll('dd').forEach((field, index) => {
+    field.textContent = sample.metrics[index];
+  });
+  card.querySelector('.result-basis').textContent = sample.basis;
+  card.querySelector('.result-risk').textContent = sample.risk;
+  if (sample.strategy) {
+    card.querySelector('.result-strategy').textContent = sample.strategy;
+    const model = card.querySelector('.result-model');
+    model.textContent = `模型　${sample.provider} / ${sample.model}`;
+    model.hidden = false;
+  }
+  if (sample.evidence) {
+    const details = card.querySelector('.result-evidence');
+    const list = details.querySelector('ul');
+    for (const evidence of sample.evidence) {
+      const item = document.createElement('li');
+      item.textContent = evidence.id + ' · ' + evidence.text +
+        (typeof evidence.used === 'boolean' ? evidence.used ? ' · 模型已引用' : ' · 模型未引用' : '');
+      list.append(item);
+    }
+    details.hidden = false;
+  }
+  const timestamp = card.querySelector('time');
+  timestamp.dateTime = generatedAt.toISOString();
+  timestamp.textContent = resultTime.format(generatedAt);
+  return card;
+}
+
+function showResults({taskId, matches, generatedAt}) {
+  resultList.replaceChildren(...matches.map((match, index) => {
+    const card = renderJingcaiResult(match, new Date(generatedAt));
+    if (taskId && match.status === 'predicted') card.append(predictionFeedbackControl(taskId, index, match));
+    return card;
+  }));
+  results.hidden = false;
+}
+
+const collectionLabels = {
+  available: '已核对', unpublished: '所查来源尚无可核对首发', unverified: '未找到可核实资料',
+  unavailable: '来源请求失败', unmatched: '来源未唯一匹配本场', collecting: '该场资料正在更新',
+  budget: '本轮采集时限已到', closed: '已过赛前截止时间',
+};
+
+function renderPredictionDataAssessment({ weights, missing }) {
+  const details = document.createElement('details');
+  const title = document.createElement('summary');
+  title.textContent = '资料权重与缺项原因' + (missing.length ? ' · ' + missing.length + ' 项' : '');
+  const explanation = document.createElement('p');
+  explanation.className = 'result-meta';
+  explanation.textContent = weights.some(item => item.percent > 0)
+    ? '本场资料的分析权重合计 100%。覆盖较少的资料按实际情况分配。'
+    : '本场没有可分配分析权重的赛前资料。';
+  const rows = weights.map(item => [item.label, item.base + '%', item.coverage + '%', item.percent + '%']);
+  details.append(title, explanation, archiveTable('本场赛前资料权重',
+    ['类别', '基准', '覆盖', '实际权重'], rows));
+  for (const [scope, label] of [['facts', '预测资料缺项'], ['model-odds', '模型赔率缺项'], ['market', '市场对照缺项']]) {
+    const gaps = missing.filter(item => item.scope === scope);
+    if (!gaps.length) continue;
+    const heading = document.createElement('h4');
+    heading.textContent = label;
+    const list = document.createElement('ul');
+    for (const { item, reason } of gaps) {
+      const entry = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = item;
+      entry.append(name, ' · ' + reason);
+      list.append(entry);
+    }
+    details.append(heading, list);
+  }
+  return details;
+}
+
+function renderPrematchCollection(collection, reports) {
+  const details = document.createElement('details');
+  const title = document.createElement('summary');
+  title.textContent = '首发、伤停和新闻采集记录';
+  const summary = document.createElement('p');
+  summary.className = 'result-meta';
+  summary.textContent = (collection.state === 'cached' ? '读取已保存的采集快照' : '本场自动采集') +
+    (collection.id ? ' · 快照 #' + collection.id + ' · ' + resultTime.format(collection.checkedAt) + '（北京时间）' : '');
+  const categories = document.createElement('dl');
+  categories.className = 'result-metrics';
+  const labels = { lineup: '首发', injury: '伤停', news: '新闻' };
+  for (const { kind, state, count, sides, sources } of collection.categories) {
+    const adopted = reports?.entries.filter(entry => entry.kind === kind).length ?? 0;
+    addMetric(categories, labels[kind], collectionLabels[state] + (count
+      ? ' ' + count + ' 条 · ' + sides.map(side => ({home:'主队', away:'客队', match:'同场'})[side]).join('、') + ' · ' + sources.join('、')
+      : '') + ' · 模型资料 ' + adopted + ' 条');
+  }
+  details.append(title, summary, categories);
+  if (collection.feeds.length) {
+    const list = document.createElement('ul');
+    const states = { ready:'查询完成', partial:'部分查询失败', failed:'查询失败', unmatched:'未匹配同场', closed:'来源标记为非赛前' };
+    for (const feed of collection.feeds) {
+      const item = document.createElement('li');
+      item.textContent = [feed.name, states[feed.state], ...(feed.issues ?? [])].filter(Boolean).join(' · ');
+      const url = feed.endpoint ?? feed.lookup;
+      if (url) {
+        const source = document.createElement('a');
+        source.href = url;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.textContent = '查看数据地址';
+        item.append(' · ', source);
+      }
+      list.append(item);
+    }
+    details.append(list);
+  }
+  return details;
+}
+
+function renderJingcaiResult(match, generatedAt) {
+  const { facts, sample, number, teams, message, coverage, dataAssessment, plays, marketQuotes, weeklyQuotes } = match;
+  let card;
+  if (sample) {
+    const fragment = renderResultCard(match, match.predictedAt ? new Date(match.predictedAt) : generatedAt);
+    card = fragment.querySelector('article');
+    card.querySelector('.result-created-label').textContent = '生成时间（北京时间）';
+    card.querySelector('.result-source').textContent = '开球　' + resultTime.format(new Date(match.kickoff)) +
+      ' · 数据截至 ' + resultTime.format(new Date(facts.dataCutoff)) + (match.saleUnverified ? ' · 销售状态待核实' : '');
+    for (const metric of card.querySelectorAll('dd')) {
+      if (!metric.textContent) metric.parentElement.hidden = true;
+    }
+  } else {
+    card = document.createElement('article');
+    card.className = 'result-card';
+    const title = document.createElement('h3');
+    title.textContent = number + ' · ' + teams;
+    const note = document.createElement('p');
+    note.textContent = message;
+    card.append(title,note);
+  }
+  if (dataAssessment) {
+    card.append(renderPredictionDataAssessment(dataAssessment));
+  } else if (coverage?.length) {
+    const gaps = document.createElement('p');
+    gaps.className = 'result-meta';
+    gaps.textContent = '资料缺项　' + coverage.join('、');
+    card.append(gaps);
+  }
+  if (match.collection) card.append(renderPrematchCollection(match.collection, facts?.reports));
+  if (facts) {
+    const details = document.createElement('details');
+    const title = document.createElement('summary');
+    title.textContent = '查看当次赛前资料';
+    details.append(title,renderFixtureSupplement(facts));
+    if (sample?.jingcaiHandicap) {
+      const handicap = sample.jingcaiHandicap;
+      const line = signedJingcaiLine(handicap.line);
+      const note = document.createElement('p');
+      note.className = 'result-meta';
+      note.textContent = '主队让球数 ' + line + ' · 让球后主客进球差 ' + handicap.adjustedDifference + ' · ' +
+        (handicap.method === 'file-import' ? '文件入库 ' : '采集 ') + resultTime.format(handicap.capturedAt) + '（北京时间） · ' +
+        handicap.source.name;
+      details.append(note);
+    }
+    for (const team of [facts.home,facts.away]) {
+      if (!team.recent.length) continue;
+      details.append(archiveTable(team.name + '近况',['日期','对手','主客','比分'],team.recent.map(game =>
+        [game.date,game.opponent,game.venue === 'home' ? '主场' : '客场',game.goalsFor+':'+game.goalsAgainst])));
+    }
+    if (sample) {
+      if (facts.marketReference) {
+        const reference = facts.marketReference;
+        const quotes = document.createElement('details');
+        const label = document.createElement('summary');
+        label.textContent = '查看模型收到的赛前赔率';
+        const time = document.createElement('p');
+        time.className = 'result-meta';
+        time.textContent = '模型报价截止 ' + resultTime.format(new Date(reference.asOf)) + '（北京时间）';
+        quotes.append(label, time);
+        appendJingcaiPrices(quotes, reference.plays, reference.international, reference.weekly);
+        details.append(quotes);
+      }
+      const modelInput = document.createElement('details');
+      const label = document.createElement('summary');
+      label.textContent = '查看交给模型的事实与证据';
+      const raw = document.createElement('pre');
+      raw.className = 'input-preview';
+      const analysisWeights = dataAssessment && Object.fromEntries(dataAssessment.weights
+        .filter(item => item.percent > 0).map(item => [item.id, item.percent]));
+      raw.textContent = JSON.stringify({ facts, analysisWeights, evidence: (sample.evidence ?? []).map(({ used, ...input }) => input) }, null, 2);
+      modelInput.append(label, raw);
+      details.append(modelInput);
+    }
+    card.append(details);
+  }
+  const market = document.createElement('details');
+  if (appendJingcaiPrices(market, plays, marketQuotes ?? facts?.market, weeklyQuotes)) {
+    const title = document.createElement('summary');
+    title.textContent = '查看赛前市场对照';
+    market.prepend(title);
+    card.append(market);
+  }
+  return card;
+}
+
+const metricLabels = [...resultTemplate.content.querySelectorAll('dt')].map(label => label.textContent);
+
+
+function addMetric(list, label, value) {
+  const item = document.createElement('div');
+  const term = document.createElement('dt');
+  const description = document.createElement('dd');
+  term.textContent = label;
+  description.textContent = value;
+  item.append(term, description);
+  list.append(item);
+}
+
+function addHistoryRecord(match, date, generatedAt, comparison) {
+  const record = document.createElement('details');
+  const heading = document.createElement('summary');
+  heading.textContent = `${date} · ${match.number} · ${match.teams} · ${comparison ? '虚构历史样本' : '本次模拟预测'}`;
+  record.append(heading, renderResultCard(match, generatedAt));
+  const label = document.createElement('h3');
+  label.textContent = '赛果对照';
+  record.append(label);
+  if (comparison) {
+    const metrics = document.createElement('dl');
+    metrics.className = 'result-metrics comparison';
+    comparison.forEach(({value, hit}, index) => addMetric(metrics, metricLabels[index], `${value} · ${hit ? '命中' : '未命中'}`));
+    record.append(metrics);
+  } else {
+    const note = document.createElement('p');
+    note.textContent = '此模拟任务暂无赛果。';
+    record.append(note);
+  }
+  return record;
+}
+
+const replayBacktest = document.getElementById('backtest-replay');
+const archiveBacktestLeague = document.getElementById('archive-backtest-league');
+const archiveBacktestStatus = document.getElementById('archive-backtest-status');
+const archiveBacktestResults = document.getElementById('archive-backtest-results');
+let archiveBacktestRequest = 0;
+
+function archiveBacktestRate(hits, count) {
+  return count ? (hits * 100 / count).toFixed(1) + '%' : '—';
+}
+
+async function refreshArchiveBacktest() {
+  const request = ++archiveBacktestRequest;
+  const league = archiveBacktestLeague.value;
+  archiveBacktestStatus.textContent = '正在计算历史市场基准…';
+  archiveBacktestResults.replaceChildren();
+  try {
+    const data = await api('/backtest/archive-market' + (league ? '?league=' + encodeURIComponent(league) : ''));
+    if (request !== archiveBacktestRequest) return;
+    const { total,evaluated,hits,missing,tied } = data.totals;
+    archiveBacktestStatus.textContent = data.season + '/' + (data.season+1) + ' · 市场基准 v1' +
+      ' · 档案 ' + total + ' 场 · 有效 ' + evaluated + ' 场 · 命中 ' + hits + ' 场 · 命中率 ' +
+      archiveBacktestRate(hits,evaluated) + ' · 跳过 ' + (missing+tied) + ' 场';
+    const rows = data.leagues.map(row => [
+      row.label + (row.archiveId === null ? '' : ' · #' + row.archiveId),row.resultThrough ?? '—',row.total,row.evaluated,row.hits,archiveBacktestRate(row.hits,row.evaluated),row.missing,row.tied,
+    ]);
+    archiveBacktestResults.append(archiveTable('按联赛的历史市场基准',
+      ['联赛与档案','赛果截至','档案场次','有效','命中','命中率','缺报价','最低价并列'],rows));
+    if (data.details.length) {
+      const label = {H:'主胜',D:'平',A:'客胜'};
+      const cases = document.createElement('details');
+      const heading = document.createElement('summary');
+      heading.textContent = '核对最近 ' + data.details.length + ' 场';
+      const samples = data.details.map(row => [
+        row.date,row.league,row.home + ' 对 ' + row.away,row.prices?.map(price => price.toFixed(2)).join(' / ') ?? '—',
+        label[row.predicted] ?? '跳过',row.score.join('–') + ' · ' + label[row.actual],
+        row.hit === null ? (row.prices ? '最低价并列' : '缺报价') : row.hit ? '命中' : '未命中',
+      ]);
+      cases.append(heading,archiveTable('最近比赛的市场基准对照',
+        ['日期','联赛','比赛','主胜 / 平 / 客胜','市场方向','赛果','对照'],samples));
+      archiveBacktestResults.append(cases);
+    }
+  } catch {
+    if (request === archiveBacktestRequest) archiveBacktestStatus.textContent = '历史市场基准暂不可用。';
+  }
+}
+
+archiveBacktestLeague.addEventListener('change',refreshArchiveBacktest);
+const backtestStatus = document.getElementById('backtest-status');
+let backtestLoading = false;
+
+function backtestRate(hits, count) {
+  return hits + '/' + count + ' · ' + Math.round(hits * 100 / count) + '%';
+}
+
+function backtestTable(title, groups) {
+  const section = document.createElement('section');
+  section.className = 'result-card source-dataset';
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const wrap = document.createElement('div');
+  wrap.className = 'source-table-wrap';
+  wrap.tabIndex = 0;
+  wrap.setAttribute('role', 'region');
+  wrap.setAttribute('aria-label', title);
+  const table = document.createElement('table');
+  table.className = 'source-table';
+  const header = table.createTHead().insertRow();
+  for (const name of [title, '样本', ...metricLabels]) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = name;
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const { label, total, hits } of groups) {
+    const row = body.insertRow();
+    for (const value of [label, total, ...hits.map(hit => backtestRate(hit, total))]) {
+      row.insertCell().textContent = value;
+    }
+  }
+  wrap.append(table);
+  section.append(heading, wrap);
+  return section;
+}
+
+function renderBacktest(data) {
+  const summary = document.getElementById('backtest-summary');
+  const records = document.getElementById('backtest-records');
+  summary.replaceChildren();
+  records.replaceChildren();
+  backtestStatus.textContent = data.records.length
+    ? '共 ' + data.records.length + ' 条比赛与策略样本' + (data.truncated ? '，仅显示最近 250 条。' : '。')
+    : '暂无已完成的赛前预测与赛果，可载入演示。';
+  if (!data.records.length) return;
+  summary.append(backtestTable('按联赛', data.byLeague), backtestTable('按策略版本', data.byStrategy));
+  const cards = data.records.map(record => {
+    const card = addHistoryRecord(record, record.date, new Date(record.generatedAt), record.comparison);
+    card.querySelector('summary').textContent = [record.date, record.league, record.teams, record.strategy,
+      '演示赛果 ' + record.score.join('–')].join(' · ');
+    const metadata = document.createElement('p');
+    metadata.className = 'result-meta';
+    metadata.textContent = [
+      '开赛 ' + resultTime.format(new Date(record.kickoff)),
+      '数据截止 ' + resultTime.format(record.cutoff),
+      '赛果导入 ' + resultTime.format(record.recordedAt),
+      '来源 ' + record.source,
+      '模型 ' + (record.model ?? '旧版未记录'),
+    ].join(' · ');
+    const deviations = record.comparison.filter(metric => metric.deviation);
+    const deviation = document.createElement('p');
+    deviation.textContent = deviations.length
+      ? '偏差对照　' + deviations.map(metric => metric.deviation).join(' ')
+      : '偏差对照　四项均命中。';
+    card.append(deviation, metadata);
+    return card;
+  });
+  records.replaceChildren(...cards);
+}
+
+async function refreshBacktest(loadReplay = false) {
+  if (backtestLoading) return;
+  backtestLoading = true;
+  replayBacktest.disabled = true;
+  backtestStatus.textContent = loadReplay ? '正在载入回测样本…' : '正在读取回测…';
+  try {
+    renderBacktest(await api(loadReplay ? '/backtest/replay' : '/backtest', {
+      method: loadReplay ? 'POST' : 'GET',
+    }));
+  } catch {
+    backtestStatus.textContent = '回测接口暂不可用。';
+  } finally {
+    replayBacktest.disabled = false;
+    backtestLoading = false;
+  }
+}
+
+replayBacktest.addEventListener('click', () => refreshBacktest(true));
+
+function renderFixtureTrial(record) {
+  const { input, provider, referenceScore, evidenceIds, evidence } = record;
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  const kind = record.demo ? '模拟比分' : (modelServiceNames[provider.id] ?? provider.id) + ' 参考比分';
+  summary.textContent = input.date + ' · ' + input.home.name + ' 对 ' + input.away.name +
+    ' · ' + kind + ' ' + referenceScore.join('–');
+  const metadata = document.createElement('p');
+  metadata.className = 'result-meta';
+  metadata.textContent = input.competition + ' · ' + provider.model + ' · 策略 ' + record.strategy +
+    ' · 留档时间（北京时间） ' + resultTime.format(record.completedAt);
+  const capture = document.createElement('p');
+  const sourceMethod = record.sourceMethod === 'file-import' ? 'JSON 导入' : '来源下载';
+  capture.textContent = (input.sourceName ?? 'OpenFootball') + ' · ' + sourceMethod +
+    ' · 快照入库时间（北京时间） ' + resultTime.format(new Date(input.capturedAt));
+  const basis = document.createElement('p');
+  basis.textContent = '分析依据　' + record.explanation;
+  const risk = document.createElement('p');
+  risk.textContent = '风险　' + record.risk;
+  const citations = document.createElement('p');
+  citations.textContent = '引用证据　' + evidence.filter(item => evidenceIds.includes(item.id))
+    .map(item => item.id + ' ' + item.text).join('、');
+  const facts = document.createElement('details');
+  facts.className = 'result-evidence';
+  const factsLabel = document.createElement('summary');
+  factsLabel.textContent = '查看当次赛前资料快照';
+  const raw = document.createElement('pre');
+  raw.className = 'input-preview';
+  raw.textContent = JSON.stringify(input, null, 2);
+  facts.append(factsLabel, renderFixtureSupplement(input), raw);
+  details.append(summary, metadata, capture, renderFixtureCoverage(record.coverage, '试跑时快照入库已过'),
+    basis, risk, citations, facts);
+  if (record.dataAssessment) details.append(renderPredictionDataAssessment(record.dataAssessment));
+  return details;
+}
+
+let fixtureTrialsRequest = 0;
+
+async function refreshFixtureTrials() {
+  const requestNumber = ++fixtureTrialsRequest;
+  const status = document.getElementById('fixture-trials-status');
+  const items = document.getElementById('fixture-trials-items');
+  status.textContent = '正在读取试跑记录…';
+  try {
+    const { records } = await api('/sources/openfootball/trials');
+    if (requestNumber !== fixtureTrialsRequest) return;
+    items.replaceChildren(...records.map(renderFixtureTrial));
+    status.textContent = records.length ? '' : '暂无试跑记录。可在近期赛程选择待赛场次试跑。';
+  } catch {
+    if (requestNumber !== fixtureTrialsRequest) return;
+    status.textContent = '试跑记录暂时无法读取。';
+  }
+}
+
+let historyRequest = 0;
+
+const settlementReasons = {
+  not_predicted: '未生成预测',
+  legacy: '旧策略留档',
+  invalid_time: '预测时间无法核对',
+  pending: '待开球',
+  awaiting_final: '等待来源确认完场',
+  missing_result: '待收录同场赛果',
+  source_failed: '赛果来源暂不可用',
+  disputed_result: '完场比分存在差异，待核对',
+  fixture_changed: '赛果日期或轮次需核对',
+  missing_market: '缺少同期胜平负报价',
+  tied_market: '市场最低价并列',
+  duplicate: '同场重复预测',
+};
+
+function renderJingcaiSettlement({ actual, model, market, reason, checkedAt }) {
+  const section = document.createElement('section');
+  const title = document.createElement('h4');
+  title.textContent = '赛后对照';
+  section.append(title);
+  if (actual) {
+    const metrics = document.createElement('dl');
+    metrics.className = 'result-metrics';
+    addMetric(metrics, '已收录赛果', actual.score.join('–') + ' · ' + actual.direction);
+    addMetric(metrics, '模型胜平负', model.direction + (model.hit ? ' · 命中' : ' · 未命中'));
+    if (market?.direction) {
+      addMetric(metrics, '同期市场方向', market.direction + (market.hit ? ' · 命中' : ' · 未命中'));
+    }
+    const source = document.createElement('p');
+    source.className = 'result-meta';
+    const link = document.createElement('a');
+    link.href = actual.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = actual.source;
+    source.append('赛果 ', link, ' · ' + resultTime.format(actual.capturedAt) +
+      (market ? ' · 报价 ' + [market.source, market.bookmaker, resultTime.format(market.capturedAt)].filter(Boolean).join(' · ') : ''));
+    section.append(metrics, source);
+  }
+  if (reason) {
+    const note = document.createElement('p');
+    note.textContent = settlementReasons[reason] + (checkedAt ? ' · 核对 ' + resultTime.format(checkedAt) : '');
+    section.append(note);
+  }
+  return section;
+}
+
+function predictionFeedbackControl(taskId, index, match, initial) {
+  const panel = document.createElement('section');
+  const body = document.createElement('div');
+  body.setAttribute('aria-live', 'polite');
+  body.append(renderJingcaiSettlement(initial ?? { reason: Date.now() < Date.parse(match.kickoff) ? 'pending' : 'missing_result' }));
+  const refresh = document.createElement('button');
+  refresh.className = 'task-button';
+  refresh.type = 'button';
+  refresh.textContent = '更新赛后反馈';
+  refresh.addEventListener('click', async () => {
+    refresh.disabled = true;
+    refresh.textContent = '正在核对赛果…';
+    try {
+      const result = await api('/prediction-runs/' + taskId + '/feedback', { method: 'POST' });
+      body.replaceChildren(renderJingcaiSettlement(result.matches[index]));
+    } catch {
+      const issue = document.createElement('p');
+      issue.textContent = '暂无法更新赛后反馈，可稍后再试。';
+      body.replaceChildren(issue);
+    } finally {
+      refresh.disabled = false;
+      refresh.textContent = '更新赛后反馈';
+    }
+  });
+  panel.append(body, refresh);
+  return panel;
+}
+
+async function refreshHistory() {
+  const requestNumber = ++historyRequest;
+  const status = document.getElementById('history-status');
+  const items = document.getElementById('history-items');
+  const settlement = document.getElementById('history-settlement');
+  try {
+    const { records, settlements } = await api('/history?mode=jingcai');
+    if (requestNumber !== historyRequest) return;
+    settlement.hidden = !records.length || !settlements;
+    if (settlements) {
+      const { paired, modelHits, marketHits, skipped } = settlements.summary;
+      const skips = Object.entries(skipped).map(([reason, count]) => settlementReasons[reason] + ' ' + count);
+      settlement.textContent = [
+        '同场胜平负对照　有效 ' + paired + ' 场',
+        '模型命中 ' + modelHits, '市场命中 ' + marketHits,
+        ...skips,
+      ].join(' · ');
+    }
+    items.replaceChildren(...records.flatMap(({taskId, matches, date, generatedAt}, recordIndex) =>
+      matches.map((match, matchIndex) => {
+        const entry = document.createElement('details');
+        const heading = document.createElement('summary');
+        heading.textContent = date + ' · ' + match.number + ' · ' + match.teams;
+        entry.append(heading,renderJingcaiResult(match,new Date(generatedAt)));
+        const comparison = settlements?.byRecord[recordIndex]?.[matchIndex];
+        if (comparison && match.status === 'predicted') {
+          entry.append(taskId ? predictionFeedbackControl(taskId, matchIndex, match, comparison) : renderJingcaiSettlement(comparison));
+        }
+        return entry;
+      })));
+    status.hidden = records.length > 0;
+    status.textContent = records.length ? '' : '暂无竞彩预测留档。';
+  } catch {
+    if (requestNumber !== historyRequest) return;
+    settlement.hidden = true;
+    status.hidden = false;
+    status.textContent = '历史接口连接失败，可重新打开历史预测重试。';
+  }
+}
+
+function rememberPrediction(previous) {
+  savedPrediction = previous;
+  try {
+    if (previous) sessionStorage.setItem(predictionTaskStorageKey, JSON.stringify(previous));
+    else sessionStorage.removeItem(predictionTaskStorageKey);
+  } catch {
+    // The current page can still show the task if browser storage is unavailable.
+  }
+}
+
+function finishTask(task, message, canResume = false) {
+  if (task !== runningTask) return;
+  runningTask = null;
+  task.controller.abort();
+  taskProgress.hidden = true;
+  const focusWasOnCancel = document.activeElement === cancelTask;
+  cancelTask.hidden = true;
+  resumeTask.hidden = !canResume;
+  taskStatus.textContent = message;
+  updateSelection();
+  if (focusWasOnCancel) (canResume ? resumeTask : taskStatus).focus();
+}
+
+function startTask(rows) {
+  const browserModel = activeBrowserModel();
+  const hosted = selectedHostedModel();
+  if (runningTask || loadingFixtures || !predictionSchedule || !(browserModel || hosted)) return;
+  const matches = [...rows].filter(row => row.dataset.open === 'true' && Number(row.dataset.kickoff) > Date.now());
+  if (!matches.length) return updateSelection();
+  const numbers = matches.map(row => row.querySelector('.match-number').textContent);
+  const label = `${dateInput.value} · ${matches.length} 场 · ${numbers.join('、')}`;
+  return runTaskRequest({ id: crypto.randomUUID(), date: predictionSchedule.date,
+    capturedAt: predictionSchedule.capturedAt, matchIds: matches.map(row => row.dataset.matchId),
+    ...(browserModel && { credentials: browserModel }),
+    ...(!browserModel && hostedModel?.catalogAvailable && hostedModelChoiceId && { hostedModel: hosted }),
+    ...(oddsSession && { oddsKey: oddsSession.key }),
+  }, label);
+}
+
+async function runTaskRequest(input, label, resume = false) {
+  const controller = new AbortController();
+  const task = { controller, path: '/prediction-runs/' + encodeURIComponent(input.id) };
+  runningTask = task;
+  const { signal } = controller;
+  rememberPrediction({ id:input.id, label });
+  clearResults();
+  taskPanel.hidden = false;
+  taskMatches.textContent = label;
+  taskStatus.textContent = resume ? '正在查询原任务…' : '排队中 · 正在提交后台任务…';
+  taskProgress.value = 0;
+  taskProgress.hidden = false;
+  cancelTask.hidden = false;
+  cancelTask.disabled = true;
+  resumeTask.hidden = true;
+  updateSelection();
+
+  if (!resume) {
+    try {
+      await api('/prediction-runs', { ...pageApiPostOptions(input), signal });
+    } catch (failure) {
+      if (task !== runningTask) return;
+      if (failure.status >= 400 && failure.status < 500 && failure.status !== 408) {
+        rememberPrediction(null);
+        finishTask(task, '提交失败 · ' + failure.message);
+        return;
+      }
+      taskStatus.textContent = '提交状态待确认 · 正在查询原任务…';
+    }
+  }
+
+  try {
+    const stopAt = performance.now() + 38_000;
+    while (task === runningTask && performance.now() < stopAt) {
+      const { state, progress, error, done, total } = await api(task.path, { signal });
+      if (task !== runningTask) return;
+      taskProgress.value = progress;
+      if (state === 'succeeded') {
+        cancelTask.disabled = true;
+        const result = await api(task.path + '/result', { signal });
+        if (task !== runningTask) return;
+        showResults(result);
+        if (location.hash === '#history') void refreshHistory();
+        const count = result.matches.filter(match => match.status === 'predicted').length;
+        finishTask(task, '任务完成 · ' + count + ' / ' + result.matches.length + ' 场已生成预测。');
+        return;
+      }
+      if (state === 'cancelled') {
+        finishTask(task, '已取消 · 数据库已记录取消状态。');
+        return;
+      }
+      if (state === 'failed' || state === 'timed_out') {
+        const prefix = state === 'timed_out' ? '超时' : '失败';
+        finishTask(task, prefix + ' · ' + (error?.message ?? '后台任务未完成。'));
+        return;
+      }
+      cancelTask.disabled = Boolean(task.cancelling);
+      taskStatus.textContent = state === 'queued' ? '等待后台执行…' : state === 'collecting'
+        ? '正在采集、清洗并核对同场资料…' : '模型分析 · 已处理 ' + done + ' / ' + total + ' 场';
+      await new Promise(resolve => setTimeout(resolve, 700));
+    }
+    finishTask(task, '等待超时 · 可查询原任务。', true);
+  } catch (failure) {
+    if (task !== runningTask) return;
+    finishTask(task, failure.status === 404
+      ? '后台暂未找到原任务 · 可再次查询。'
+      : '暂时无法读取任务 · ' + failure.message, true);
+  }
+}
+
+function resumeSavedPrediction() {
+  if (!runningTask && savedPrediction) {
+    void runTaskRequest({ id:savedPrediction.id }, savedPrediction.label, true);
+  }
+}
+
+function restorePrediction() {
+  try {
+    const previous = JSON.parse(sessionStorage.getItem(predictionTaskStorageKey));
+    if (/^[a-f0-9-]{36}$/.test(previous?.id) && typeof previous.label === 'string') {
+      savedPrediction = previous;
+      resumeSavedPrediction();
+    }
+  } catch {
+    // Ignore malformed or unavailable browser storage.
+  }
+}
+
+predictSelected.addEventListener('click', () => startTask(
+  [...matchList.children].filter(row => row.querySelector('input:checked'))));
+predictAll.addEventListener('click', () => startTask(matchList.children));
+resumeTask.addEventListener('click', resumeSavedPrediction);
+cancelTask.addEventListener('click', async () => {
+  const task = runningTask;
+  if (!task?.path || cancelTask.disabled) return;
+  task.cancelling = true;
+  cancelTask.disabled = true;
+  try {
+    const result = await api(task.path, { method:'DELETE', signal:task.controller.signal });
+    if (task !== runningTask) return;
+    if (result.state !== 'cancelled') {
+      taskStatus.textContent = '任务已结束 · 正在读取结果…';
+      return;
+    }
+    finishTask(task, '已取消 · 数据库已记录取消状态。');
+  } catch {
+    if (task !== runningTask) return;
+    task.cancelling = false;
+    cancelTask.disabled = false;
+    taskStatus.textContent = '暂未确认取消 · 继续查询原任务。';
+  }
+});
+dateInput.addEventListener('change', () => {
+  if (dateInput.value) {
+    void showMatches('?date=' + encodeURIComponent(dateInput.value));
+    return;
+  }
+  fixtureRequest++;
+  displayedFixtureKey = undefined;
+  predictionSchedule = undefined;
+  predictionSource.hidden = true;
+  loadingFixtures = false;
+  matchList.replaceChildren();
+  matchList.hidden = true;
+  taskPanel.hidden = true;
+  clearResults();
+  empty.hidden = false;
+  empty.textContent = '请选择比赛日期。';
+  updateSelection();
+});
+matchList.addEventListener('change', updateSelection);
+document.getElementById('today').addEventListener('click', () => showMatches());
+document.getElementById('tomorrow').addEventListener('click', () => showMatches('?day=tomorrow'));
+document.getElementById('load-prediction-matches').addEventListener('click', () =>
+  showMatches(dateInput.value ? '?date=' + encodeURIComponent(dateInput.value) : ''));
+
+function restoreConnectionsAndShowView() {
+  void Promise.all([restoreBrowserModel(), restoreBrowserOdds()]).then(() => showView());
+}
+connectionChanges?.addEventListener('message', event => {
+  if (event.data === 'model') void restoreBrowserModel();
+  if (event.data === 'odds') void restoreBrowserOdds();
+});
+window.addEventListener('storage', event => {
+  if (event.key !== hostedModelStorageKey) return;
+  const value = event.newValue ?? '';
+  if (value && (!/^[a-z0-9][a-z0-9._:/-]{0,199}$/i.test(value) || /^sk-/i.test(value))) return;
+  hostedModelChoiceId = value;
+  hostedModelChoice.value = value;
+  renderModelConfiguration();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) restoreConnectionsAndShowView();
+});
+restorePrediction();
+restoreConnectionsAndShowView();
+</script>
+</body>
+</html>
